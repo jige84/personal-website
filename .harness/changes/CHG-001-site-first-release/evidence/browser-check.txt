@@ -1,0 +1,30 @@
+浏览器核验 2026-12-19（整改后复验）
+预览地址: http://127.0.0.1:4321
+构建页数: 34
+
+主路径
+- / 首页可见身份、三大入口、精选、最新、页脚免责声明
+- /medical/ 列出讲义、宣教视频、展板、课件四类；搜索「高磷」后交互卡片仅保留讲义与宣教两件
+- /medical/hyperphosphatemia-management/ PDF 预览、新窗口打开、授权下载均存在
+- /medical/hyperkalemia-slides/ PDF 预览与新窗口打开存在，无下载按钮
+- /medical/edu-poster-series/ 显示公众标识、AI 生成内容、样板占位、免责声明；封面 SVG 可渲染
+- /medical/edu-ep01-hyperphosphatemia/ 显示「视频即将发布」，无无效播放器
+- /medical/dialysis-guideline-notes/ 与 /medical/guideline-lecture-slides/ 返回 404
+- /aigc/aigc-shorts/ 显示 AI 标识、专业受众、创作说明、视频即将发布
+- /aigc/medical-asset-library/ 画廊链接指向 /images/cover-aigc.svg、preview-1.svg、preview-2.svg
+- /apps/hemodialysis-management-system/ 显示专业受众与免责声明，无未脱敏截图
+- /en/ 与 /en/medical/hyperphosphatemia-management/ 可打开；英文详情显示 English version in preparation
+- /contact/ 未配置渠道时显示「联系渠道将在配置完成后显示。」
+- /resume/ 无 PDF 时提示尚未提供，无失效下载按钮
+- /about/ 身份为「医生 · 血液净化与医学教育方向」
+- 未知路径显示中文 404，English 链接指向 /en/
+- /en/404/ 返回 200，中文链接指向 /
+- 390px 宽度出现「菜单」，展开后可见全部导航与 English
+
+HTTP 抽检
+- 主导航、已发布详情、favicon.svg、占位 PDF、封面 SVG、sitemap、robots 为 200
+- 隐藏作品路径为 404
+
+说明
+- 视频平台真实链接尚未提供，播放能力按需求文档以「视频即将发布」结构验收
+- 正式高清素材尚未入库，当前为明确标注的占位图

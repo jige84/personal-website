@@ -1,0 +1,44 @@
+{
+  "id": "CHG-002-strict-sample",
+  "title": "严格档缺回滚负例",
+  "tier": "strict",
+  "status": "released",
+  "owner": "示例 Owner",
+  "riskLevel": "high",
+  "approval": {
+    "statusOwner": "示例验收人",
+    "statusChangedAt": "2026-09-15",
+    "basisPath": "acceptance.md",
+    "acceptance": {
+      "approver": "示例验收人",
+      "approvedAt": "2026-09-15",
+      "evidencePath": "acceptance.md"
+    },
+    "release": {
+      "approver": null,
+      "approvedAt": null,
+      "evidencePath": null
+    },
+    "waivers": []
+  },
+  "verification": {
+    "commands": [
+      {
+        "name": "示例验证命令",
+        "command": "Write-Output 'strict sample'",
+        "executedAt": "2026-09-15",
+        "exitCode": 0,
+        "outputPath": "evidence/validation-output.txt"
+      }
+    ]
+  },
+  "evidence": [
+    "evidence/validation-output.txt"
+  ],
+  "rollback": {
+    "planPath": "rollback.md",
+    "verifiedAt": "2026-09-15",
+    "verificationEvidencePath": "evidence/validation-output.txt"
+  },
+  "_fixtureNote": "自测时删除 rollback.md 并清空发布批准，期望失败"
+}

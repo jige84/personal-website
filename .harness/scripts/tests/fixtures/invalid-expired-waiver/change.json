@@ -1,0 +1,51 @@
+{
+  "id": "CHG-001-example-feature",
+  "title": "示例功能（过期豁免负例）",
+  "tier": "standard",
+  "status": "accepted",
+  "owner": "示例 Owner",
+  "riskLevel": "medium",
+  "approval": {
+    "statusOwner": "示例验收人",
+    "statusChangedAt": "2026-09-15",
+    "basisPath": "acceptance.md",
+    "acceptance": {
+      "approver": "示例验收人",
+      "approvedAt": "2026-09-15",
+      "evidencePath": "acceptance.md"
+    },
+    "release": {
+      "approver": null,
+      "approvedAt": null,
+      "evidencePath": null
+    },
+    "waivers": [
+      {
+        "gate": "dependency_scan",
+        "reason": "负例：故意使用过期豁免以验证检查器",
+        "approver": "示例批准人",
+        "approvedAt": "2019-12-01",
+        "expiresAt": "2020-01-01"
+      }
+    ]
+  },
+  "verification": {
+    "commands": [
+      {
+        "name": "示例验证命令",
+        "command": "Write-Output 'example verification passed'",
+        "executedAt": "2026-09-15",
+        "exitCode": 0,
+        "outputPath": "evidence/validation-output.txt"
+      }
+    ]
+  },
+  "evidence": [
+    "evidence/validation-output.txt"
+  ],
+  "rollback": {
+    "planPath": "rollback.md",
+    "verifiedAt": "2026-09-15",
+    "verificationEvidencePath": "evidence/validation-output.txt"
+  }
+}

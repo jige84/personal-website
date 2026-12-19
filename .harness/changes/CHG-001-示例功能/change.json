@@ -1,0 +1,51 @@
+{
+  "id": "CHG-001-example-feature",
+  "title": "示例功能",
+  "tier": "standard",
+  "status": "accepted",
+  "owner": "示例 Owner",
+  "riskLevel": "medium",
+  "approval": {
+    "statusOwner": "示例验收人",
+    "statusChangedAt": "2026-09-15",
+    "basisPath": "acceptance.md",
+    "acceptance": {
+      "approver": "示例验收人",
+      "approvedAt": "2026-09-15",
+      "evidencePath": "acceptance.md"
+    },
+    "release": {
+      "approver": null,
+      "approvedAt": null,
+      "evidencePath": null
+    },
+    "waivers": []
+  },
+  "verification": {
+    "commands": [
+      {
+        "name": "示例验证命令",
+        "command": "Write-Output 'example verification passed'",
+        "executedAt": "2026-09-15",
+        "exitCode": 0,
+        "outputSha256": "2b976357d28885f1520c1f572e147b4aec76d3c8e4cf94fcf67f335857a77e9f",
+        "outputPath": "evidence/validation-output.txt"
+      }
+    ]
+  },
+  "evidence": [
+    "evidence/validation-output.txt"
+  ],
+  "cost": {
+    "modelCalls": 0,
+    "wallClockMinutes": 2,
+    "measurementSource": "人工计时（示例数据）",
+    "inputTokens": null,
+    "outputTokens": null
+  },
+  "rollback": {
+    "planPath": "rollback.md",
+    "verifiedAt": "2026-09-15",
+    "verificationEvidencePath": "evidence/validation-output.txt"
+  }
+}

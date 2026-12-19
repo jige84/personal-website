@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WorkCard from '../components/WorkCard.astro';
+import { siteConfig } from '../config/site';
+import { t } from '../i18n/ui';
+import { loadPublishedWorks } from '../utils/loadWorks';
+import type { Lang } from '../utils/works';
+import { listPath } from '../utils/works';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = t(lang);
+const works = await loadPublishedWorks();
+const featured = works.filter((work) => work.featured).slice(0, 6);
+const latest = works.slice(0, 6);
+const title = lang === 'en' ? `${siteConfig.nameEn} · Home` : `${siteConfig.name} · 首页`;
+const description = lang === 'en' ? siteConfig.taglineEn : siteConfig.tagline;
+---
+<BaseLayout lang={lang} title={title} description={description}>
+  <section class="mb-16 grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-center">
+    <div class="space-y-5">
+      <p class="text-sm text-[var(--accent)]">{lang === 'en' ? siteConfig.identityEn : siteConfig.identity}</p>
+      <h1 class="text-5xl font-semibold tracking-tight">{lang === 'en' ? siteConfig.nameEn : siteConfig.name}</h1>
+      <p class="max-w-xl text-lg text-[var(--text-soft)]">{description}</p>
+      <div class="flex flex-wrap gap-3">
+        <a class="rounded-full bg-[var(--accent)] px-5 py-2 text-white" href={listPath('medical', lang)}>{copy.medical}</a>
+        <a class="rounded-full border border-[var(--line)] px-5 py-2" href={listPath('aigc', lang)}>{copy.aigc}</a>
+        <a class="rounded-full border border-[var(--line)] px-5 py-2" href={listPath('apps', lang)}>{copy.apps}</a>
+      </div>
+    </div>
+    <div class="flex items-center gap-5 rounded-[2rem] bg-[var(--bg-soft)] p-8 text-[var(--text-soft)]">
+      <img src={siteConfig.photo} alt={lang === 'en' ? siteConfig.nameEn : siteConfig.name} class="h-24 w-24 rounded-full object-cover" />
+      <p>{lang === 'en' ? 'Works are grouped by purpose. Tags keep methods searchable across sections.' : '作品按用途归入三大板块，制作方法通过标签交叉查找。'}</p>
+    </div>
+  </section>
+
+  <section class="mb-16 grid gap-4 md:grid-cols-3">
+    <a class="rounded-3xl bg-[var(--bg-soft)] p-6" href={listPath('medical', lang)}>
+      <h2 class="mb-2 text-xl font-semibold">{copy.medical}</h2>
+      <p class="text-sm text-[var(--text-soft)]">{lang === 'en' ? 'Handouts, notes, videos, and posters.' : '讲义、解读、宣教视频与展板。'}</p>
+    </a>
+    <a class="rounded-3xl bg-[var(--bg-soft)] p-6" href={listPath('aigc', lang)}>
+      <h2 class="mb-2 text-xl font-semibold">{copy.aigc}</h2>
+      <p class="text-sm text-[var(--text-soft)]">{lang === 'en' ? 'Images, videos, and production assets.' : '图像、短片与制作资产。'}</p>
+    </a>
+    <a class="rounded-3xl bg-[var(--bg-soft)] p-6" href={listPath('apps', lang)}>
+      <h2 class="mb-2 text-xl font-semibold">{copy.apps}</h2>
+      <p class="text-sm text-[var(--text-soft)]">{lang === 'en' ? 'Clinical systems and self-built tools.' : '临床系统与自研工具。'}</p>
+    </a>
+  </section>
+
+  <section class="mb-16">
+    <h2 class="mb-6 text-3xl font-semibold">{copy.featured}</h2>
+    <div class="grid gap-6 md:grid-cols-3">
+      {featured.map((work) => <WorkCard work={work} lang={lang} />)}
+    </div>
+  </section>
+
+  <section class="mb-16">
+    <h2 class="mb-6 text-3xl font-semibold">{copy.latest}</h2>
+    <div class="grid gap-6 md:grid-cols-3">
+      {latest.map((work) => <WorkCard work={work} lang={lang} />)}
+    </div>
+  </section>
+
+  <section class="mb-16">
+    <h2 class="mb-6 text-3xl font-semibold">{copy.abilities}</h2>
+    <div class="grid gap-4 md:grid-cols-4">
+      {copy.abilitiesItems.map((item) => <div class="rounded-3xl border border-[var(--line)] p-5">{item}</div>)}
+    </div>
+  </section>
+
+  <section class="mb-16">
+    <h2 class="mb-4 text-3xl font-semibold">{copy.experience}</h2>
+    <p class="max-w-3xl text-[var(--text-soft)]">{copy.experienceText}</p>
+  </section>
+
+  <section>
+    <h2 class="mb-4 text-3xl font-semibold">{copy.contact}</h2>
+    <a class="text-[var(--accent)]" href={lang === 'en' ? '/en/contact/' : '/contact/'}>{copy.contact}</a>
+  </section>
+</BaseLayout>

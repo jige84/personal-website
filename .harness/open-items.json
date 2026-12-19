@@ -1,0 +1,35 @@
+{
+  "_comment": "欠账台账：有条件通过的条件、技术债、受控豁免统一登记在此。规则见治理契约 §7。",
+  "items": [
+    {
+      "id": "OI-001",
+      "changeId": "CHG-002-content-and-resume",
+      "item": "对外邮箱、简历 PDF、正式作品素材与 GitHub 链接已补入站点",
+      "owner": "项目负责人",
+      "raisedAt": "2026-12-19",
+      "dueAt": "2027-01-31",
+      "status": "closed",
+      "closedAt": "2026-12-19",
+      "closedBy": "Owner",
+      "evidence": ".harness/changes/CHG-002-content-and-resume/evidence/github-link-check.txt"
+    },
+    {
+      "id": "OI-002",
+      "changeId": "CHG-001-site-first-release",
+      "item": "GitHub 远程仓库已创建，再选定国内可访问的静态托管平台并完成正式部署与 HTTPS",
+      "owner": "项目负责人",
+      "raisedAt": "2026-12-19",
+      "dueAt": "2027-01-31",
+      "status": "open"
+    },
+    {
+      "id": "OI-003",
+      "changeId": "CHG-001-site-first-release",
+      "item": "Astro 依赖链存在 4 个 moderate 级 css-what 公告；强制修复会把 Astro 降到 5.x，待上游修复后再升级",
+      "owner": "Owner",
+      "raisedAt": "2026-12-19",
+      "dueAt": "2027-03-31",
+      "status": "open"
+    }
+  ]
+}

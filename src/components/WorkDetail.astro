@@ -1,0 +1,158 @@
+---
+import { resolveAsset, resolveFile, siteConfig } from '../config/site';
+import { t } from '../i18n/ui';
+import type { Lang, WorkRecord } from '../utils/works';
+import {
+  canDownload,
+  listPath,
+  localizedDescription,
+  localizedTitle,
+  needsDisclaimer,
+} from '../utils/works';
+import WorkCard from './WorkCard.astro';
+
+interface Props {
+  work: WorkRecord;
+  related: WorkRecord[];
+  lang: Lang;
+}
+
+const { work, related, lang } = Astro.props;
+const copy = t(lang);
+const title = localizedTitle(work, lang);
+const description = localizedDescription(work, lang);
+const showEnglishFallback = lang === 'en';
+---
+<article class="space-y-8">
+  <p><a class="text-sm text-[var(--accent)]" href={listPath(work.category, lang)}>{copy.back}</a></p>
+  <header class="space-y-4">
+    <div class="flex flex-wrap gap-2 text-xs">
+      <span class={`rounded-full px-3 py-1 ${work.audience === 'public' ? 'bg-green-50 text-[var(--pub)]' : 'bg-slate-100 text-[var(--pro)]'}`}>
+        {work.audience === 'public' ? copy.public : copy.professional}
+      </span>
+      {work.aiGenerated && <span class="rounded-full bg-violet-50 px-3 py-1 text-[var(--ai)]">{copy.aiGenerated}</span>}
+      {work.placeholder && <span class="rounded-full bg-amber-50 px-3 py-1 text-amber-800">{copy.placeholder}</span>}
+    </div>
+    <h1 class="text-4xl font-semibold tracking-tight">{title}</h1>
+    <p class="text-lg text-[var(--text-soft)]">{description}</p>
+    <p class="text-sm text-[var(--text-soft)]">{work.publishedAt} · {work.tags.join(' / ')}</p>
+  </header>
+
+  <img src={resolveAsset(work.cover)} alt={title} class="w-full rounded-3xl object-cover" />
+
+  {showEnglishFallback && (
+    <p class="rounded-2xl bg-[var(--bg-soft)] px-4 py-3 text-sm">{copy.noEnglishBody}</p>
+  )}
+
+  <div class="prose-body whitespace-pre-wrap">{work.body}</div>
+
+  {work.mediaType === 'document' && work.fileUrl && (
+    <section class="space-y-3">
+      <h2 class="text-2xl font-semibold">{copy.preview}</h2>
+      <iframe class="h-[70vh] w-full rounded-2xl border border-[var(--line)]" src={resolveFile(work.fileUrl)} title={title}></iframe>
+      <div class="flex flex-wrap gap-3 text-sm">
+        <a class="text-[var(--accent)]" href={resolveFile(work.fileUrl)} target="_blank" rel="noreferrer">{copy.openFile}</a>
+        {canDownload(work) && <a class="text-[var(--accent)]" href={resolveFile(work.fileUrl)} download>{copy.download}</a>}
+      </div>
+    </section>
+  )}
+
+  {work.mediaType === 'app' && work.fileUrl && (
+    <section class="space-y-3">
+      <h2 class="text-2xl font-semibold">{copy.preview}</h2>
+      <iframe class="h-[80vh] w-full rounded-2xl border border-[var(--line)]" src={resolveFile(work.fileUrl)} title={title}></iframe>
+      <a class="text-sm text-[var(--accent)]" href={resolveFile(work.fileUrl)} target="_blank" rel="noreferrer">{copy.openFile}</a>
+    </section>
+  )}
+
+  {(work.mediaType === 'image' || work.mediaType === 'gallery' || (work.mediaType === 'app' && !work.fileUrl)) && (
+    <section class="space-y-3">
+      <h2 class="text-2xl font-semibold">{copy.preview}</h2>
+      <div class="grid gap-4 md:grid-cols-2">
+        {(work.previewImages?.length ? work.previewImages : [work.cover]).map((image) => (
+          <a href={resolveAsset(image)} target="_blank" rel="noreferrer">
+            <img src={resolveAsset(image)} alt={title} class="min-h-48 w-full rounded-2xl bg-[var(--bg-soft)] object-contain" />
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {work.mediaType === 'video' && (
+    <section class="space-y-3">
+      <h2 class="text-2xl font-semibold">{copy.preview}</h2>
+      {work.videoUrl ? (
+        <div data-video-shell>
+          <button class="relative block w-full overflow-hidden rounded-3xl" type="button" data-video-play data-video-src={work.videoUrl}>
+            <img src={resolveAsset(work.cover)} alt={title} class="w-full" />
+            <span class="absolute inset-0 flex items-center justify-center bg-black/30 text-white">{copy.playVideo}</span>
+          </button>
+        </div>
+      ) : (
+        <p class="rounded-2xl bg-[var(--bg-soft)] px-4 py-3">{copy.videoPending}</p>
+      )}
+    </section>
+  )}
+
+  {work.kind === 'project' && work.techStack && (
+    <p class="text-sm text-[var(--text-soft)]">{work.techStack.join(' · ')}</p>
+  )}
+
+  <section class="space-y-2 rounded-3xl bg-[var(--bg-soft)] p-5 text-sm">
+    <h2 class="text-lg font-semibold">{copy.source}</h2>
+    <p>{work.source}</p>
+    <p>{work.copyright}</p>
+  </section>
+
+  {needsDisclaimer(work) && (
+    <p class="rounded-2xl bg-[var(--bg-soft)] px-4 py-3 text-sm text-[var(--text-soft)]">
+      {lang === 'en' ? siteConfig.disclaimerEn : siteConfig.disclaimerZh}
+    </p>
+  )}
+
+  {related.length > 0 && (
+    <section class="space-y-4">
+      <h2 class="text-2xl font-semibold">{copy.related}</h2>
+      <div class="grid gap-6 md:grid-cols-3">
+        {related.map((item) => <WorkCard work={item} lang={lang} />)}
+      </div>
+    </section>
+  )}
+</article>
+<script>
+  function safeVideoSrc(raw: string | null): string | null {
+    if (!raw) return null;
+    try {
+      const url = new URL(raw, window.location.origin);
+      if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+      return url.toString();
+    } catch {
+      return null;
+    }
+  }
+
+  document.querySelectorAll('[data-video-play]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const src = safeVideoSrc(button.getAttribute('data-video-src'));
+      const shell = button.closest('[data-video-shell]');
+      if (!src || !shell) return;
+      const isLocalVideo = /\.(mp4|webm|ogg)(\?|$)/i.test(src);
+      if (isLocalVideo) {
+        const video = document.createElement('video');
+        video.className = 'aspect-video w-full rounded-3xl';
+        video.src = src;
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        shell.replaceChildren(video);
+        return;
+      }
+      const iframe = document.createElement('iframe');
+      iframe.className = 'aspect-video w-full rounded-3xl';
+      iframe.src = src;
+      iframe.allowFullscreen = true;
+      iframe.title = 'video';
+      shell.replaceChildren(iframe);
+    });
+  });
+</script>

@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WorkCard from '../components/WorkCard.astro';
+import WorkFilters from '../components/WorkFilters.astro';
+import { t } from '../i18n/ui';
+import { loadPublishedWorks } from '../utils/loadWorks';
+import type { Lang, WorkCategory } from '../utils/works';
+
+interface Props {
+  lang: Lang;
+  category: WorkCategory;
+}
+const { lang, category } = Astro.props;
+const copy = t(lang);
+const works = (await loadPublishedWorks()).filter((work) => work.category === category);
+const heading = copy[category];
+---
+<BaseLayout lang={lang} title={heading} description={heading}>
+  <h1 class="mb-6 text-4xl font-semibold">{heading}</h1>
+  <WorkFilters works={works} lang={lang} showYear={category === 'medical'} />
+  <div class="grid gap-6 md:grid-cols-3">
+    {works.map((work) => <WorkCard work={work} lang={lang} />)}
+  </div>
+</BaseLayout>

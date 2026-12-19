@@ -1,0 +1,78 @@
+---
+import '../styles/global.css';
+import { siteConfig } from '../config/site';
+import { t, switchLangPath } from '../i18n/ui';
+import type { Lang } from '../utils/works';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  langSwitchHref?: string;
+}
+
+const { lang, title, description, langSwitchHref } = Astro.props;
+const copy = t(lang);
+const pathname = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const prefix = lang === 'en' ? '/en' : '';
+const nav = [
+  { href: `${prefix}/`, label: copy.home },
+  { href: `${prefix}/medical/`, label: copy.medical },
+  { href: `${prefix}/aigc/`, label: copy.aigc },
+  { href: `${prefix}/apps/`, label: copy.apps },
+  { href: `${prefix}/about/`, label: copy.about },
+  { href: `${prefix}/resume/`, label: copy.resume },
+  { href: `${prefix}/contact/`, label: copy.contact },
+];
+const switchHref = langSwitchHref ?? switchLangPath(pathname, lang);
+const siteName = lang === 'en' ? siteConfig.nameEn : siteConfig.name;
+---
+<!doctype html>
+<html lang={lang === 'en' ? 'en' : 'zh-CN'}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(pathname, Astro.site)} />
+    <link rel="alternate" hreflang="zh-CN" href={new URL(lang === 'en' ? switchLangPath(pathname, 'en') : pathname, Astro.site)} />
+    <link rel="alternate" hreflang="en" href={new URL(lang === 'zh' ? switchLangPath(pathname, 'zh') : pathname, Astro.site)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={new URL('/images/works/edu-poster-series.webp', Astro.site)} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-20 border-b border-[var(--line)] bg-white/90 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+        <a href={`${prefix}/`} class="text-lg font-semibold tracking-tight">{siteName}</a>
+        <nav class="hidden items-center gap-4 text-sm text-[var(--text-soft)] md:flex">
+          {nav.map((item) => (
+            <a class="hover:text-[var(--text)]" href={item.href}>{item.label}</a>
+          ))}
+          <a class="rounded-full border border-[var(--line)] px-3 py-1 text-[var(--text)]" href={switchHref}>{copy.langSwitch}</a>
+        </nav>
+        <details class="md:hidden">
+          <summary class="cursor-pointer text-sm">{copy.menu}</summary>
+          <div class="absolute right-4 mt-3 flex w-48 flex-col gap-2 rounded-2xl border border-[var(--line)] bg-white p-4 shadow-sm">
+            {nav.map((item) => (
+              <a href={item.href}>{item.label}</a>
+            ))}
+            <a href={switchHref}>{copy.langSwitch}</a>
+          </div>
+        </details>
+      </div>
+    </header>
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-10">
+      <slot />
+    </main>
+    <footer class="border-t border-[var(--line)] bg-[var(--bg-soft)]">
+      <div class="mx-auto max-w-6xl space-y-3 px-4 py-8 text-sm text-[var(--text-soft)]">
+        <p>{lang === 'en' ? siteConfig.disclaimerEn : siteConfig.disclaimerZh}</p>
+        <p>© {new Date().getFullYear()} {siteName}</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+---
+import { resolveAsset } from '../config/site';
+import { t, subCategoryLabel } from '../i18n/ui';
+import type { Lang, WorkRecord } from '../utils/works';
+import { localizedDescription, localizedTitle, workPath } from '../utils/works';
+
+interface Props {
+  work: WorkRecord;
+  lang: Lang;
+}
+
+const { work, lang } = Astro.props;
+const copy = t(lang);
+const sub = subCategoryLabel[work.subCategory]?.[lang] ?? work.subCategory;
+---
+<a
+  href={workPath(work, lang)}
+  class="work-card block overflow-hidden rounded-3xl border border-[var(--line)] bg-white transition hover:-translate-y-0.5 hover:shadow-sm"
+  data-title={`${work.title} ${work.titleEn} ${work.description} ${work.descriptionEn} ${work.tags.join(' ')}`}
+  data-tags={work.tags.join(',')}
+  data-year={String(work.year)}
+  data-sub={work.subCategory}
+  data-audience={work.audience}
+>
+  <img src={resolveAsset(work.cover)} alt={localizedTitle(work, lang)} class="aspect-[16/10] w-full object-cover" loading="lazy" />
+  <div class="space-y-2 p-5">
+    <div class="flex flex-wrap gap-2 text-xs">
+      <span class="rounded-full bg-[var(--bg-soft)] px-2 py-1">{sub}</span>
+      {work.aiGenerated && <span class="rounded-full bg-violet-50 px-2 py-1 text-[var(--ai)]">{copy.aiGenerated}</span>}
+    </div>
+    <h3 class="text-lg font-semibold">{localizedTitle(work, lang)}</h3>
+    <p class="text-sm text-[var(--text-soft)]">{localizedDescription(work, lang)}</p>
+    <p class="text-xs text-[var(--text-soft)]">{work.publishedAt} · {work.tags.join(' / ')}</p>
+  </div>
+</a>

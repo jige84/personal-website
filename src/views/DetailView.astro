@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WorkDetail from '../components/WorkDetail.astro';
+import { loadPublishedWorks, loadWorkBySlug } from '../utils/loadWorks';
+import type { Lang, WorkCategory } from '../utils/works';
+import { localizedDescription, localizedTitle } from '../utils/works';
+
+interface Props {
+  lang: Lang;
+  category: WorkCategory;
+  slug: string;
+}
+const { lang, category, slug } = Astro.props;
+const work = await loadWorkBySlug(slug);
+if (!work || work.category !== category) {
+  return Astro.redirect(lang === 'en' ? '/en/' : '/');
+}
+const related = (await loadPublishedWorks())
+  .filter((item) => item.slug !== work.slug && item.category === work.category)
+  .slice(0, 3);
+---
+<BaseLayout lang={lang} title={localizedTitle(work, lang)} description={localizedDescription(work, lang)}>
+  <WorkDetail work={work} related={related} lang={lang} />
+</BaseLayout>

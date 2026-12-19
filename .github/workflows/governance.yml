@@ -1,0 +1,125 @@
+name: Governance Checks
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  governance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PowerShell
+        uses: microsoft/setup-pwsh@v2
+
+      - name: Locate harness root
+        id: harness
+        shell: bash
+        run: |
+          if [ -f .harness/changes/index.json ]; then
+            echo "root=.harness" >> "$GITHUB_OUTPUT"
+          elif [ -f templates/骨架/changes/index.json ]; then
+            echo "root=templates/骨架" >> "$GITHUB_OUTPUT"
+          else
+            echo "root=" >> "$GITHUB_OUTPUT"
+            echo "[SKIP] 未找到 changes/index.json，跳过治理检查"
+          fi
+
+      - name: Run governance checks
+        if: steps.harness.outputs.root != ''
+        shell: pwsh
+        run: |
+          $root = '${{ steps.harness.outputs.root }}'
+          $indexPath = Join-Path $root 'changes/index.json'
+          $checker = Join-Path $root 'scripts/check-governance.ps1'
+          if (-not (Test-Path -LiteralPath $checker)) {
+            Write-Output '[FAIL] 缺少 check-governance.ps1'
+            exit 1
+          }
+          $index = Get-Content -Raw -LiteralPath $indexPath | ConvertFrom-Json
+          $terminal = @('released', 'rolled_back', 'waived')
+          $targets = @($index.changes | Where-Object { $terminal -notcontains $_.status })
+          if ($targets.Count -eq 0) {
+            Write-Output '[SKIP] 无非终止状态变更需要检查'
+            # 仍检查已 accepted 的开放项：若全部终止则再扫描全部做结构抽检
+            $targets = @($index.changes)
+          }
+          $failed = 0
+          foreach ($c in $targets) {
+            Write-Output "---- Checking $($c.id) ----"
+            & pwsh -NoProfile -File $checker -ChangeId $c.id -Mode ci -HarnessRoot $root
+            if ($LASTEXITCODE -ne 0) { $failed++ }
+          }
+          if ($failed -gt 0) { exit 1 }
+
+      - name: Optional project commands from change.json
+        if: steps.harness.outputs.root != ''
+        shell: pwsh
+        run: |
+          $root = '${{ steps.harness.outputs.root }}'
+          $index = Get-Content -Raw (Join-Path $root 'changes/index.json') | ConvertFrom-Json
+          $allowedKinds = @('build', 'test', 'lint', 'secret_scan', 'dependency_scan')
+          $ran = 0
+          foreach ($entry in $index.changes) {
+            $changePath = Join-Path $root "changes/$($entry.directory)/change.json"
+            if (-not (Test-Path -LiteralPath $changePath)) { continue }
+            $change = Get-Content -Raw $changePath | ConvertFrom-Json
+            foreach ($cmd in @($change.verification.commands)) {
+              $kind = $null
+              if ($cmd.PSObject.Properties.Name -contains 'kind') { $kind = [string]$cmd.kind }
+              if ([string]::IsNullOrWhiteSpace($kind)) {
+                continue
+              }
+              if ($kind -in @('release', 'deploy')) {
+                Write-Output "[SKIP] PR/push 禁止执行 release/deploy 类命令: $($cmd.name)"
+                continue
+              }
+              if ($allowedKinds -notcontains $kind) {
+                Write-Output "[SKIP] 未识别的 kind=$kind，跳过: $($cmd.name)"
+                continue
+              }
+              # 本适配层默认不真正执行项目命令（避免假定技术栈）；仅提示已声明
+              Write-Output "[SKIP] 已声明 kind=$kind 命令「$($cmd.name)」，由项目自有 workflow 执行: $($cmd.command)"
+              $ran++
+            }
+          }
+          if ($ran -eq 0) {
+            Write-Output '[SKIP] 未配置项目命令'
+          }
+
+  open-items:
+    name: 欠账台账（逾期即阻断）
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run open-items checks
+        shell: pwsh
+        run: |
+          # CHG-132：欠账台账门禁。规则见治理契约 §7。
+          # 不传 -AsOf（用当天），固定传 -HarnessRoot；只认退出码，不要 grep PASS 行数。
+          if (-not (Test-Path -LiteralPath '.harness/open-items.json')) {
+            Write-Output '[SKIP] 未启用欠账台账（open-items.json 不存在）'
+            exit 0
+          }
+          if (-not (Test-Path -LiteralPath '.harness/scripts/check-open-items.ps1')) {
+            Write-Output '[FAIL] 缺少 check-open-items.ps1'
+            exit 1
+          }
+
+          Write-Output '---- 校验台账 ----'
+          & pwsh -NoProfile -File .harness/scripts/check-open-items.ps1 -HarnessRoot .harness
+          $ledgerExit = $LASTEXITCODE
+
+          Write-Output '---- 脚本自测 ----'
+          & pwsh -NoProfile -File .harness/scripts/tests/check-open-items.tests.ps1
+          $selfTestExit = $LASTEXITCODE
+
+          if ($ledgerExit -ne 0) { Write-Output '[FAIL] 台账校验未通过'; exit 1 }
+          if ($selfTestExit -ne 0) { Write-Output '[FAIL] 脚本自测未通过'; exit 1 }
+          Write-Output '[PASS] 台账与脚本均通过'

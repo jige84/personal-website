@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { resumeContent } from '../config/resume';
+import { siteConfig } from '../config/site';
+import { t } from '../i18n/ui';
+import type { Lang } from '../utils/works';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = t(lang);
+---
+<BaseLayout lang={lang} title={copy.about} description={copy.about}>
+  <h1 class="mb-6 text-4xl font-semibold">{copy.about}</h1>
+  <div class="grid max-w-4xl gap-8 md:grid-cols-[180px_1fr] md:items-start">
+    <img src={siteConfig.photo} alt={lang === 'en' ? siteConfig.nameEn : siteConfig.name} class="h-44 w-44 rounded-full object-cover" />
+    <div class="space-y-4 text-[var(--text-soft)]">
+      <p class="text-2xl font-semibold text-[var(--text)]">{lang === 'en' ? siteConfig.nameEn : siteConfig.name}</p>
+      <p>{lang === 'en' ? siteConfig.identityEn : siteConfig.identity}</p>
+      <p>{lang === 'en' ? resumeContent.summaryEn : resumeContent.summaryZh}</p>
+      <p>{lang === 'en' ? resumeContent.qualificationEn : resumeContent.qualificationZh}</p>
+      <p>{lang === 'en' ? 'Collaboration areas include medical education, patient education design, AIGC production, and clinical software.' : '合作方向包括医学教学、患者教育设计、AIGC 制作与临床软件。'}</p>
+    </div>
+  </div>
+</BaseLayout>

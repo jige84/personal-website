@@ -1,0 +1,5 @@
+示例验证命令：Write-Output 'example verification passed'
+执行日期：2026-09-15
+退出码：0
+输出：example verification passed
+说明：这是母版示例的文本证据；实际项目必须保存真实命令输出。

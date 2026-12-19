@@ -1,0 +1,20 @@
+{
+  "changes": [
+    {
+      "id": "CHG-001-site-first-release",
+      "directory": "CHG-001-site-first-release",
+      "tier": "strict",
+      "status": "ready_for_review",
+      "owner": "Owner",
+      "updatedAt": "2026-12-19"
+    },
+    {
+      "id": "CHG-002-content-and-resume",
+      "directory": "CHG-002-content-and-resume",
+      "tier": "strict",
+      "status": "ready_for_review",
+      "owner": "Owner",
+      "updatedAt": "2026-12-19"
+    }
+  ]
+}

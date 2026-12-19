@@ -1,0 +1,9 @@
+浏览器核验 2026-12-19
+预览：http://127.0.0.1:4321/
+
+- 首页显示任计阁与新证件照 /images/profile-renjige.webp，naturalSize 480x480
+- /about/ 与 /resume/ 使用同一新头像
+- /favicon.ico 与 /favicon.svg 返回 200
+- /documents/hyperphosphatemia-placeholder.pdf 返回 404
+- 隐藏路径 /medical/dialysis-guideline-notes/、/aigc/kidney-day-film/ 不生成公开页
+- 负责人已完成本地站目视验收并确认通过

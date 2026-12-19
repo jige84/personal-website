@@ -1,0 +1,80 @@
+{
+  "id": "CHG-002-content-and-resume",
+  "title": "正式简历与作品入库",
+  "tier": "strict",
+  "status": "ready_for_review",
+  "owner": "Owner",
+  "riskLevel": "high",
+  "approval": {
+    "statusOwner": "Owner",
+    "statusChangedAt": "2026-12-19",
+    "basisPath": "summary.md",
+    "acceptance": {
+      "approver": "项目负责人",
+      "approvedAt": "2026-12-19",
+      "evidencePath": "acceptance.md"
+    },
+    "release": {
+      "approver": null,
+      "approvedAt": null,
+      "evidencePath": null
+    },
+    "waivers": []
+  },
+  "verification": {
+    "commands": [
+      {
+        "name": "unit-test",
+        "command": "npm test",
+        "executedAt": "2026-12-19",
+        "exitCode": 0,
+        "outputSha256": "c32bd0d1368aaabbd4aa5fb1f5d05d2948fa51309922f353253aafb61d8cb984",
+        "outputPath": "evidence/test-output.txt"
+      },
+      {
+        "name": "astro-check",
+        "command": "npx astro check",
+        "executedAt": "2026-12-19",
+        "exitCode": 0,
+        "outputSha256": "015d00a0e1ac4690d7193613be11852fb3871970f87ab9e752f69a53f085760e",
+        "outputPath": "evidence/check-output.txt"
+      },
+      {
+        "name": "build",
+        "command": "npm run build",
+        "executedAt": "2026-12-19",
+        "exitCode": 0,
+        "outputSha256": "e850086437edd4761a75f822d41992400c707bb7b112ca80bf4341e882933d6f",
+        "outputPath": "evidence/build-output.txt"
+      }
+    ]
+  },
+  "evidence": [
+    "evidence/test-output.txt",
+    "evidence/check-output.txt",
+    "evidence/build-output.txt",
+    "evidence/browser-check.txt",
+    "evidence/rollback-check.txt",
+    "evidence/security/secrets-scan.txt",
+    "evidence/security/deps-audit.txt",
+    "evidence/security/permission-matrix.md",
+    "evidence/security/data-leak-check.md"
+  ],
+  "security": {
+    "sensitiveDataChecked": true,
+    "permissionChecked": true,
+    "evidencePath": "evidence/security/data-leak-check.md"
+  },
+  "cost": {
+    "modelCalls": 1,
+    "wallClockMinutes": 40,
+    "measurementSource": "本会话墙钟约 40 分钟，含头像替换、整改、构建、浏览器核验与治理归档",
+    "inputTokens": null,
+    "outputTokens": null
+  },
+  "rollback": {
+    "planPath": "rollback.md",
+    "verifiedAt": "2026-12-19",
+    "verificationEvidencePath": "evidence/rollback-check.txt"
+  }
+}

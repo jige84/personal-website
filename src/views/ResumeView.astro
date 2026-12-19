@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { resumeContent } from '../config/resume';
+import { siteConfig } from '../config/site';
+import { t } from '../i18n/ui';
+import type { Lang } from '../utils/works';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = t(lang);
+---
+<BaseLayout lang={lang} title={copy.resume} description={copy.resume}>
+  <h1 class="mb-6 text-4xl font-semibold">{copy.resume}</h1>
+  <div class="max-w-3xl space-y-8">
+    <section class="flex flex-col gap-5 md:flex-row md:items-center">
+      <img src={siteConfig.photo} alt={lang === 'en' ? siteConfig.nameEn : siteConfig.name} class="h-28 w-28 rounded-full object-cover" />
+      <div class="space-y-2">
+        <p class="text-2xl font-semibold">{lang === 'en' ? siteConfig.nameEn : siteConfig.name}</p>
+        <p class="text-[var(--text-soft)]">{lang === 'en' ? siteConfig.identityEn : siteConfig.identity}</p>
+        <p class="text-sm text-[var(--text-soft)]">{lang === 'en' ? resumeContent.qualificationEn : resumeContent.qualificationZh}</p>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold">{lang === 'en' ? 'Profile' : '概述'}</h2>
+      <p class="mt-2 text-[var(--text-soft)]">{lang === 'en' ? resumeContent.summaryEn : resumeContent.summaryZh}</p>
+      <p class="mt-2 text-sm text-[var(--text-soft)]">{lang === 'en' ? 'Hospital names, administrative titles, phone number, and home address are omitted from the public resume.' : '公开简历已去除医院名称、行政职务、电话与住址。'}</p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold">{lang === 'en' ? 'Education' : '教育经历'}</h2>
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-[var(--text-soft)]">
+        {resumeContent.education.map((item) => <li>{lang === 'en' ? item.en : item.zh}</li>)}
+      </ul>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold">{copy.experience}</h2>
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-[var(--text-soft)]">
+        {resumeContent.experience.map((item) => <li>{lang === 'en' ? item.en : item.zh}</li>)}
+      </ul>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold">{copy.abilities}</h2>
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-[var(--text-soft)]">
+        {(lang === 'en' ? resumeContent.skillsEn : resumeContent.skillsZh).map((item) => <li>{item}</li>)}
+      </ul>
+    </section>
+    {siteConfig.resumePdf ? (
+      <a class="inline-block text-[var(--accent)]" href={siteConfig.resumePdf} download>{lang === 'en' ? 'Download PDF' : '下载 PDF'}</a>
+    ) : (
+      <p class="text-sm text-[var(--text-soft)]">{copy.resumePdfPending}</p>
+    )}
+  </div>
+</BaseLayout>

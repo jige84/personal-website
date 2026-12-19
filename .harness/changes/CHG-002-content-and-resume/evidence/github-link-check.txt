@@ -1,0 +1,9 @@
+GitHub 链接核验 2026-12-19
+
+仓库已创建：https://github.com/jige84/personal-website
+账号：jige84
+可见性：public
+
+站点配置 src/config/site.ts 的 github 已写入上述地址。
+本地预览 http://127.0.0.1:4321/contact/ 已渲染 GitHub 链接。
+构建产物 dist/contact/index.html 含 https://github.com/jige84/personal-website。

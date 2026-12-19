@@ -1,0 +1,12 @@
+---
+import DetailView from '../../views/DetailView.astro';
+import { loadPublishedWorks } from '../../utils/loadWorks';
+
+export async function getStaticPaths() {
+  const works = await loadPublishedWorks();
+  return works.filter((work) => work.category === 'aigc').map((work) => ({ params: { slug: work.slug } }));
+}
+
+const { slug } = Astro.params;
+---
+<DetailView lang="zh" category="aigc" slug={slug!} />

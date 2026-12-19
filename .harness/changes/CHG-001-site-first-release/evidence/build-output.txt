@@ -1,0 +1,58 @@
+
+> personal-portfolio@0.1.0 build
+> astro build
+
+10:04:33 [content] Syncing content
+10:04:33 [content] Synced content
+10:04:33 [types] Generated 349ms
+10:04:33 [build] output: "static"
+10:04:33 [build] mode: "static"
+10:04:33 [build] directory: E:\涓汉缃戠珯\dist\
+10:04:33 [build] Collecting build info...
+10:04:33 [build] 鉁?Completed in 367ms.
+10:04:33 [build] Building static entrypoints...
+10:04:33 [vite] 鉁?built in 159ms
+10:04:33 [vite] 鉁?built in 15ms
+10:04:33 [build] Rearranging server assets...
+
+ generating static routes 
+10:04:33   鈹溾攢 /404.html (+7ms) 
+10:04:33   鈹溾攢 /about/index.html (+3ms) 
+10:04:33   鈹溾攢 /aigc/medical-asset-library/index.html (+2ms) 
+10:04:33   鈹溾攢 /aigc/ai-image-gallery/index.html (+1ms) 
+10:04:33   鈹溾攢 /aigc/aigc-shorts/index.html (+1ms) 
+10:04:33   鈹溾攢 /aigc/index.html (+3ms) 
+10:04:33   鈹溾攢 /apps/hemodialysis-management-system/index.html (+2ms) 
+10:04:33   鈹溾攢 /apps/studyguard-app/index.html (+1ms) 
+10:04:33   鈹溾攢 /apps/index.html (+2ms) 
+10:04:33   鈹溾攢 /contact/index.html (+3ms) 
+10:04:33   鈹溾攢 /en/404/index.html (+2ms) 
+10:04:33   鈹溾攢 /en/about/index.html (+2ms) 
+10:04:33   鈹溾攢 /en/aigc/medical-asset-library/index.html (+1ms) 
+10:04:33   鈹溾攢 /en/aigc/ai-image-gallery/index.html (+1ms) 
+10:04:33   鈹溾攢 /en/aigc/aigc-shorts/index.html (+1ms) 
+10:04:33   鈹溾攢 /en/aigc/index.html (+2ms) 
+10:04:33   鈹溾攢 /en/apps/hemodialysis-management-system/index.html (+1ms) 
+10:04:33   鈹溾攢 /en/apps/studyguard-app/index.html (+1ms) 
+10:04:33   鈹溾攢 /en/apps/index.html (+2ms) 
+10:04:33   鈹溾攢 /en/contact/index.html (+2ms) 
+10:04:33   鈹溾攢 /en/medical/hyperphosphatemia-management/index.html (+1ms) 
+10:04:33   鈹溾攢 /en/medical/edu-ep01-hyperphosphatemia/index.html (+1ms) 
+10:04:33   鈹溾攢 /en/medical/edu-poster-series/index.html (+1ms) 
+10:04:33   鈹溾攢 /en/medical/hyperkalemia-slides/index.html (+1ms) 
+10:04:33   鈹溾攢 /en/medical/index.html (+2ms) 
+10:04:33   鈹溾攢 /en/resume/index.html (+3ms) 
+10:04:33   鈹溾攢 /en/index.html (+3ms) 
+10:04:33   鈹溾攢 /medical/hyperphosphatemia-management/index.html (+1ms) 
+10:04:33   鈹溾攢 /medical/edu-ep01-hyperphosphatemia/index.html (+1ms) 
+10:04:33   鈹溾攢 /medical/edu-poster-series/index.html (+1ms) 
+10:04:33   鈹溾攢 /medical/hyperkalemia-slides/index.html (+1ms) 
+10:04:33   鈹溾攢 /medical/index.html (+2ms) 
+10:04:33   鈹溾攢 /resume/index.html (+2ms) 
+10:04:33   鈹溾攢 /index.html (+2ms) 
+10:04:33 鉁?Completed in 85ms.
+
+10:04:33 [build] 鉁?Completed in 295ms.
+10:04:33 [@astrojs/sitemap] `sitemap-index.xml` created at `dist`
+10:04:33 [build] 34 page(s) built in 672ms
+10:04:33 [build] Complete!

@@ -1,0 +1,80 @@
+{
+  "id": "CHG-001-site-first-release",
+  "title": "个人专业品牌网站第一期",
+  "tier": "strict",
+  "status": "ready_for_review",
+  "owner": "Owner",
+  "riskLevel": "high",
+  "approval": {
+    "statusOwner": "Owner",
+    "statusChangedAt": "2026-12-19",
+    "basisPath": "summary.md",
+    "acceptance": {
+      "approver": "pending-acceptance",
+      "approvedAt": "2026-12-19",
+      "evidencePath": "acceptance.md"
+    },
+    "release": {
+      "approver": null,
+      "approvedAt": null,
+      "evidencePath": null
+    },
+    "waivers": []
+  },
+  "verification": {
+    "commands": [
+      {
+        "name": "unit-test",
+        "command": "npm test",
+        "executedAt": "2026-12-19",
+        "exitCode": 0,
+        "outputSha256": "ae7109308e5246fd43d348404e1194a925b16d31d5badc62ab1e9b81baab40ae",
+        "outputPath": "evidence/test-output.txt"
+      },
+      {
+        "name": "astro-check",
+        "command": "npx astro check",
+        "executedAt": "2026-12-19",
+        "exitCode": 0,
+        "outputSha256": "4e3901791e81fb5021434e47610c897090965f2f14f7e93adfaac07b0a489398",
+        "outputPath": "evidence/check-output.txt"
+      },
+      {
+        "name": "build",
+        "command": "npm run build",
+        "executedAt": "2026-12-19",
+        "exitCode": 0,
+        "outputSha256": "80bf1a6d3b7b1bc4d7626d5bec3de333ef25fe887ca061d469cbff51cf706e3c",
+        "outputPath": "evidence/build-output.txt"
+      }
+    ]
+  },
+  "evidence": [
+    "evidence/test-output.txt",
+    "evidence/check-output.txt",
+    "evidence/build-output.txt",
+    "evidence/browser-check.txt",
+    "evidence/rollback-check.txt",
+    "evidence/security/secrets-scan.txt",
+    "evidence/security/deps-audit.txt",
+    "evidence/security/permission-matrix.md",
+    "evidence/security/data-leak-check.md"
+  ],
+  "security": {
+    "sensitiveDataChecked": true,
+    "permissionChecked": true,
+    "evidencePath": "evidence/security/data-leak-check.md"
+  },
+  "cost": {
+    "modelCalls": 2,
+    "wallClockMinutes": 85,
+    "measurementSource": "本会话墙钟约 85 分钟，含需求整理、编码、整改复验、构建与浏览器核验",
+    "inputTokens": null,
+    "outputTokens": null
+  },
+  "rollback": {
+    "planPath": "rollback.md",
+    "verifiedAt": "2026-12-19",
+    "verificationEvidencePath": "evidence/rollback-check.txt"
+  }
+}

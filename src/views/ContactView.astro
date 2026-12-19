@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config/site';
+import { t } from '../i18n/ui';
+import type { Lang } from '../utils/works';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = t(lang);
+const hasChannel = Boolean(siteConfig.email || siteConfig.github || siteConfig.extraLinks.length);
+---
+<BaseLayout lang={lang} title={copy.contact} description={copy.contact}>
+  <h1 class="mb-6 text-4xl font-semibold">{copy.contact}</h1>
+  <div class="max-w-3xl space-y-4 text-[var(--text-soft)]">
+    <p>{lang === 'en' ? 'For professional exchange, education collaboration, or product discussion.' : '欢迎专业交流、教学合作与产品讨论。'}</p>
+    {siteConfig.email && <p>Email: <a class="text-[var(--accent)]" href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a></p>}
+    {siteConfig.github && <p>GitHub: <a class="text-[var(--accent)]" href={siteConfig.github}>{siteConfig.github}</a></p>}
+    {siteConfig.extraLinks.map((link) => (
+      <p><a class="text-[var(--accent)]" href={link.href}>{lang === 'en' ? link.labelEn : link.label}</a></p>
+    ))}
+    {!hasChannel && <p>{copy.contactPending}</p>}
+  </div>
+</BaseLayout>

@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "id": "CHG-001-example-feature",
+      "directory": "CHG-001-示例功能",
+      "tier": "standard",
+      "status": "accepted",
+      "owner": "示例 Owner",
+      "updatedAt": "2026-09-15"
+    }
+  ]
+}

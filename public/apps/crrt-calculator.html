@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRRT 临床辅助计算工具</title>
+<style>
+/* 床旁优先离线可用：系统中文字体栈；有网时可异步加载增强字体 */
+:root{
+  --bg0:#D9E4EC;
+  --bg1:#EAF1F5;
+  --surface:#F6FAFC;
+  --surface-2:#FFFFFF;
+  --ink:#15202B;
+  --ink-dim:#4E6274;
+  --ink-faint:#8092A3;
+  --line:#C5D4E0;
+  --line-strong:#A8BBCB;
+  --accent:#0B6E74;
+  --accent-2:#128A92;
+  --accent-soft:#D7EEF0;
+  --amber:#9A6700;
+  --amber-soft:#F5E8C8;
+  --red:#8F2F2F;
+  --red-soft:#F3DFDF;
+  --green:#2F6B45;
+  --green-soft:#DCEDE3;
+  --rail:#0F2A32;
+  --rail-ink:#D7E6EA;
+  --mono:'JetBrains Mono', 'Cascadia Mono', 'Sarasa Mono SC', ui-monospace, Consolas, monospace;
+  --serif:'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  --sans:'Sora', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --cn:'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Sora', sans-serif;
+  --r:4px;
+  --shadow:0 1px 0 rgba(21,32,43,.04);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+html{ scroll-behavior:smooth; }
+body{
+  min-height:100vh;
+  color:var(--ink);
+  font-family:var(--cn);
+  font-size:13.5px;
+  line-height:1.55;
+  background:
+    radial-gradient(1200px 600px at 8% -10%, rgba(18,138,146,.18), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(15,42,50,.10), transparent 50%),
+    linear-gradient(165deg, var(--bg1) 0%, var(--bg0) 55%, #CDD9E3 100%);
+  background-attachment:fixed;
+}
+body::before{
+  content:"";
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  opacity:.35;
+  background-image:
+    linear-gradient(rgba(15,42,50,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15,42,50,.04) 1px, transparent 1px);
+  background-size:28px 28px;
+  mask-image:radial-gradient(ellipse at 50% 20%, #000 30%, transparent 75%);
+}
+::selection{ background:var(--accent-soft); color:var(--ink); }
+
+.app{
+  position:relative; z-index:1;
+  display:grid;
+  grid-template-columns:232px minmax(0,1fr);
+  min-height:100vh;
+}
+
+/* ===== RAIL ===== */
+.rail{
+  background:linear-gradient(180deg, #12343D 0%, var(--rail) 45%, #0B1F26 100%);
+  color:var(--rail-ink);
+  padding:28px 18px 24px;
+  display:flex; flex-direction:column; gap:28px;
+  position:sticky; top:0; height:100vh;
+  border-right:1px solid rgba(215,230,234,.08);
+}
+.rail-brand{ padding:0 6px; }
+.rail-mark{
+  font-family:var(--serif);
+  font-size:34px; font-weight:700; letter-spacing:.02em;
+  color:#F4FBFC;
+  line-height:1;
+  animation:brandIn .7s ease both;
+}
+.rail-mark span{
+  display:inline-block;
+  border-bottom:2px solid var(--accent-2);
+  padding-bottom:2px;
+}
+.rail-sub{
+  margin-top:10px;
+  font-family:var(--sans);
+  font-size:11px; font-weight:500;
+  letter-spacing:.12em; text-transform:uppercase;
+  color:rgba(215,230,234,.62);
+}
+.rail-meta{
+  margin-top:8px;
+  font-family:var(--mono);
+  font-size:10.5px;
+  color:rgba(215,230,234,.45);
+}
+
+.tabs{
+  display:flex; flex-direction:column; gap:4px;
+  overflow-y:auto; flex:1; padding-right:2px;
+}
+.tab{
+  display:flex; align-items:center; gap:10px;
+  width:100%;
+  padding:10px 12px;
+  border-radius:var(--r);
+  border:1px solid transparent;
+  background:transparent;
+  cursor:pointer; user-select:none;
+  color:rgba(215,230,234,.72);
+  font-size:12.5px; font-weight:500;
+  font-family:var(--cn);
+  text-align:left;
+  transition:background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.tab:focus-visible{
+  outline:2px solid #7AD4DA;
+  outline-offset:2px;
+}
+.tab .n{
+  font-family:var(--mono);
+  font-size:10px; min-width:1.6em;
+  color:rgba(215,230,234,.4);
+}
+.tab:hover{
+  color:#fff;
+  background:rgba(255,255,255,.05);
+  transform:translateX(2px);
+}
+.tab.active{
+  color:#fff;
+  background:rgba(18,138,146,.28);
+  border-color:rgba(18,138,146,.45);
+}
+.tab.active .n{ color:#7AD4DA; }
+
+.rail-foot{
+  font-size:10.5px; line-height:1.55;
+  color:rgba(215,230,234,.42);
+  padding:0 6px;
+  border-top:1px solid rgba(215,230,234,.1);
+  padding-top:14px;
+}
+
+/* ===== STAGE ===== */
+.stage{ min-width:0; display:flex; flex-direction:column; }
+
+.masthead{
+  padding:22px 28px 0;
+  animation:fadeDown .55s ease both;
+}
+.masthead-inner{
+  display:flex; align-items:flex-end; justify-content:space-between;
+  gap:16px; flex-wrap:wrap;
+  padding-bottom:16px;
+  border-bottom:1px solid rgba(168,187,203,.55);
+}
+.mast-copy h1{
+  margin:0;
+  font-family:var(--serif);
+  font-size:clamp(22px, 2.4vw, 28px);
+  font-weight:700;
+  color:var(--ink);
+  letter-spacing:.01em;
+}
+.mast-copy p{
+  margin:6px 0 0;
+  max-width:46ch;
+  font-size:13px;
+  color:var(--ink-dim);
+}
+.mast-status{
+  display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+}
+.stat-pill{
+  font-family:var(--mono);
+  font-size:10.5px;
+  padding:6px 10px;
+  border:1px solid var(--line-strong);
+  background:rgba(246,250,252,.8);
+  backdrop-filter:blur(6px);
+  border-radius:var(--r);
+  color:var(--ink-dim);
+}
+.stat-pill strong{ color:var(--accent); font-weight:600; }
+
+/* vitals */
+.patient-bar{
+  padding:14px 28px 0;
+  position:sticky; top:0; z-index:20;
+}
+.patient-inner{
+  display:flex; gap:14px; flex-wrap:wrap; align-items:center;
+  padding:12px 14px;
+  background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(246,250,252,.88));
+  border:1px solid var(--line-strong);
+  border-radius:6px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(10px);
+  animation:fadeUp .5s ease .08s both;
+}
+.pb-item{
+  display:flex; align-items:center; gap:7px;
+  padding:4px 8px;
+  border-left:2px solid var(--accent-soft);
+}
+.pb-item:first-child{ border-left-color:var(--accent-2); }
+.pb-item.pb-stack{
+  flex-direction:column; align-items:flex-start; gap:3px;
+}
+.pb-item .pb-row{
+  display:flex; align-items:center; gap:7px;
+}
+.pb-item label{
+  font-size:11px; color:var(--ink-dim); white-space:nowrap;
+  font-weight:500;
+}
+.pb-item input, .pb-item select{ width:78px; }
+.pb-item .unit{
+  font-family:var(--mono);
+  font-size:10px; color:var(--ink-faint);
+}
+.pb-hint, .field-hint{
+  font-family:var(--mono);
+  font-size:10px;
+  line-height:1.35;
+  color:var(--ink-faint);
+  letter-spacing:.01em;
+}
+.pb-hint{ padding-left:0; }
+.field-hint{ margin-top:5px; }
+.pb-hint.hint-prompt, .field-hint.hint-prompt{
+  color:var(--amber);
+  font-weight:500;
+}
+input.need-input{
+  border-color:var(--amber) !important;
+  background:var(--amber-soft) !important;
+}
+.pb-note{
+  margin-left:auto;
+  font-family:var(--mono);
+  font-size:10.5px;
+  color:var(--ink-faint);
+  letter-spacing:.04em;
+}
+#vitalsAlert{ margin-top:10px; }
+
+.main{
+  padding:18px 28px 56px;
+  max-width:1120px;
+}
+
+.module{ display:none; }
+.module.active{
+  display:block;
+  animation:moduleIn .38s ease both;
+}
+
+.module-head{ margin-bottom:4px; }
+.module-title{
+  font-family:var(--serif);
+  font-size:20px; font-weight:700;
+  color:var(--ink);
+}
+.module-desc{
+  margin-top:4px;
+  font-size:12.5px;
+  color:var(--ink-dim);
+  max-width:62ch;
+}
+
+.dep-strip{
+  font-family:var(--mono);
+  font-size:10.5px;
+  color:var(--ink-faint);
+  display:flex; gap:16px; flex-wrap:wrap;
+  margin:12px 0 18px;
+  padding:9px 0;
+  border-top:1px dashed var(--line-strong);
+  border-bottom:1px dashed var(--line-strong);
+}
+.dep-group{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.dep-arrow{ color:var(--line-strong); }
+.dep-chip{
+  border:1px solid var(--line-strong);
+  border-radius:2px;
+  padding:1px 7px;
+  color:var(--accent);
+  background:rgba(215,238,240,.45);
+}
+
+.grid2{
+  display:grid;
+  grid-template-columns:1.08fr .92fr;
+  gap:16px;
+  align-items:start;
+}
+
+.card, .panel{
+  background:var(--surface-2);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:16px 18px;
+  margin-bottom:16px;
+  box-shadow:var(--shadow);
+}
+.card h3, .panel h3{
+  margin:0 0 12px;
+  padding-bottom:8px;
+  border-bottom:1px solid var(--line);
+  font-family:var(--sans);
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--ink-dim);
+}
+
+.field{ margin-bottom:11px; position:relative; }
+.field:last-child{ margin-bottom:0; }
+.field label{
+  display:block;
+  font-size:12px;
+  color:var(--ink-dim);
+  margin-bottom:4px;
+  font-weight:500;
+}
+.field .unit{ color:var(--ink-faint); font-size:10.5px; font-weight:400; }
+.hint-trigger{
+  display:inline-flex; align-items:center; justify-content:center;
+  margin-left:6px; vertical-align:middle;
+  padding:0 7px; height:18px;
+  border:1px solid var(--line-strong);
+  border-radius:3px;
+  background:var(--accent-soft);
+  color:var(--accent);
+  font-family:var(--cn);
+  font-size:10.5px; font-weight:600;
+  letter-spacing:.02em;
+  cursor:pointer;
+  line-height:1;
+}
+.hint-trigger:hover, .hint-trigger[aria-expanded="true"]{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#fff;
+}
+.hint-popover{
+  display:none;
+  position:absolute;
+  left:50%;
+  right:auto;
+  top:calc(100% + 6px);
+  width:min(360px, 78vw);
+  transform:translateX(-50%);
+  z-index:50;
+  padding:12px 14px;
+  background:var(--surface-2);
+  border:1px solid var(--line-strong);
+  border-radius:6px;
+  box-shadow:0 8px 24px rgba(21,32,43,.14);
+}
+.hint-popover.open{ display:block; }
+.hint-popover h4{
+  margin:0 0 8px;
+  font-family:var(--sans);
+  font-size:12px;
+  font-weight:600;
+  color:var(--ink);
+}
+.hint-popover ul{
+  margin:0 0 8px;
+  padding:0;
+  list-style:none;
+}
+.hint-popover li{
+  margin:0 0 7px;
+  padding:7px 9px;
+  border-left:3px solid var(--line-strong);
+  background:var(--surface);
+  font-size:11.5px;
+  color:var(--ink-dim);
+  line-height:1.45;
+}
+.hint-popover li:last-child{ margin-bottom:0; }
+.hint-popover li strong{
+  display:block;
+  margin-bottom:2px;
+  color:var(--ink);
+  font-size:11.5px;
+}
+.hint-popover li.lv-low{ border-left-color:var(--green); }
+.hint-popover li.lv-mid{ border-left-color:var(--amber); }
+.hint-popover li.lv-high{ border-left-color:var(--red); }
+.hint-popover .hint-foot{
+  margin:8px 0 0;
+  font-size:10.5px;
+  color:var(--ink-faint);
+  line-height:1.4;
+}
+.hint-backdrop{
+  display:none;
+  position:fixed; inset:0;
+  z-index:45;
+  background:transparent;
+}
+.hint-backdrop.open{ display:block; }
+.row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+input[type=number], select, input[type=text]{
+  width:100%;
+  padding:8px 10px;
+  border:1px solid var(--line-strong);
+  border-radius:3px;
+  background:var(--surface);
+  color:var(--ink);
+  font-family:var(--mono);
+  font-size:12.5px;
+  outline:none;
+  transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+select{ font-family:var(--cn); }
+input:focus, select:focus{
+  border-color:var(--accent-2);
+  box-shadow:0 0 0 3px rgba(18,138,146,.15);
+  background:#fff;
+}
+input[readonly]{
+  background:#EEF3F7;
+  color:var(--ink-dim);
+}
+
+.result-panel{
+  background:linear-gradient(165deg, #FFFFFF 0%, #F2F8F9 100%);
+  border:1px solid var(--line-strong);
+  border-left:3px solid var(--accent);
+  border-radius:6px;
+  padding:16px 18px;
+  position:sticky; top:88px;
+  box-shadow:var(--shadow);
+}
+.result-panel h3{
+  margin:0 0 12px;
+  font-size:10.5px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--accent);
+  font-weight:700;
+  border:none; padding:0;
+}
+.result-row{
+  display:flex; justify-content:space-between; align-items:baseline;
+  padding:8px 0;
+  border-bottom:1px solid var(--line);
+}
+.result-row:last-of-type{ border-bottom:none; }
+.result-label{ font-size:12px; color:var(--ink-dim); }
+.result-value{
+  font-family:var(--mono);
+  font-size:16px; font-weight:600;
+  color:var(--ink);
+  transition:color .2s ease;
+}
+.result-value .u{
+  font-size:10.5px; color:var(--ink-faint);
+  font-weight:400; margin-left:3px;
+}
+
+.flag{
+  display:inline-flex; align-items:center; gap:5px;
+  padding:4px 9px;
+  border-radius:3px;
+  font-size:11px; font-weight:600;
+  margin-top:6px; margin-right:6px;
+  border:1px solid transparent;
+  animation:flagIn .35s ease both;
+}
+.flag.ok{ background:var(--green-soft); color:var(--green); border-color:#BFD9C8; }
+.flag.warn{ background:var(--amber-soft); color:var(--amber); border-color:#E4D09A; }
+.flag.bad{ background:var(--red-soft); color:var(--red); border-color:#E0BDBD; }
+.flag.ok.dim{
+  opacity:.72;
+  font-weight:500;
+}
+#doseBadges{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:6px;
+  margin-top:10px;
+}
+#doseBadges .badge-flags{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-start;
+}
+#doseBadges .badge-flags .flag{ margin-top:0; }
+.badge-summary{
+  padding:7px 10px;
+  border-radius:3px;
+  font-size:11px;
+  font-weight:600;
+  line-height:1.45;
+  border:1px solid transparent;
+}
+.badge-summary.warn{
+  background:var(--amber-soft);
+  color:var(--amber);
+  border-color:#E4D09A;
+}
+.badge-summary.bad{
+  background:var(--red-soft);
+  color:var(--red);
+  border-color:#E0BDBD;
+}
+.badge-summary span{
+  display:block;
+  margin-top:3px;
+  font-weight:500;
+  opacity:.92;
+}
+
+.note{
+  font-size:11px; color:var(--ink-faint);
+  margin-top:12px; line-height:1.65;
+  border-top:1px dashed var(--line);
+  padding-top:10px;
+}
+
+.chip{
+  display:inline-block;
+  padding:1px 7px;
+  border-radius:2px;
+  font-size:10.5px;
+  font-weight:600;
+}
+.chip.ok{ background:var(--green-soft); color:var(--green); }
+.chip.warn{ background:var(--amber-soft); color:var(--amber); }
+.chip.bad{ background:var(--red-soft); color:var(--red); }
+.chip.sync{
+  background:var(--accent-soft);
+  color:var(--accent);
+  font-family:var(--mono);
+  font-weight:500;
+}
+
+table{ width:100%; border-collapse:collapse; font-size:12px; }
+th{
+  text-align:left;
+  font-size:10.5px;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--ink-faint);
+  border-bottom:1px solid var(--line-strong);
+  padding:7px 8px;
+  font-weight:700;
+}
+td{
+  padding:8px;
+  border-bottom:1px solid var(--line);
+  vertical-align:top;
+}
+tr:last-child td{ border-bottom:none; }
+.num{ font-family:var(--mono); }
+.scroll-x{ overflow-x:auto; }
+
+.seg{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; }
+.seg button{
+  border:1px solid var(--line-strong);
+  background:#fff;
+  padding:8px 12px;
+  border-radius:3px;
+  font-size:12px;
+  cursor:pointer;
+  color:var(--ink-dim);
+  font-family:var(--cn);
+  transition:all .18s ease;
+}
+.seg button:hover{ border-color:var(--accent-2); color:var(--accent); }
+.seg button.active{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#fff;
+}
+.anticoag-card{ display:none; }
+.anticoag-card.active{ display:block; animation:moduleIn .3s ease both; }
+
+.ref-card{
+  background:var(--accent-soft);
+  border:1px solid #B7DADF;
+  border-radius:var(--r);
+  padding:12px 14px;
+  font-size:12px;
+  color:#17484C;
+  margin-top:2px;
+}
+.ref-card b{ color:var(--ink); }
+
+.pillrow{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.pill{
+  font-size:10.5px;
+  padding:4px 8px;
+  border-radius:2px;
+  background:var(--accent-soft);
+  color:var(--accent);
+  font-family:var(--mono);
+}
+
+.dt-controls{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.dt-result{
+  border:1px solid var(--line-strong);
+  border-left:3px solid var(--amber);
+  background:var(--amber-soft);
+  border-radius:var(--r);
+  padding:14px 16px;
+}
+.dt-result.ok-tone{
+  border-left-color:var(--accent);
+  background:var(--accent-soft);
+}
+.dt-result h4{
+  margin:0 0 5px;
+  font-size:11px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--ink-dim);
+  font-weight:700;
+}
+.dt-result .dt-rec{
+  font-size:16px;
+  font-weight:700;
+  color:var(--ink);
+  font-family:var(--serif);
+}
+.dt-result .dt-reason{
+  font-size:12px;
+  color:var(--ink-dim);
+  margin-top:4px;
+}
+.dt-apply{ margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+.dt-apply button{
+  border:1px solid var(--accent);
+  background:#fff;
+  color:var(--accent);
+  padding:7px 12px;
+  border-radius:3px;
+  font-size:11.5px;
+  cursor:pointer;
+  font-family:var(--cn);
+  transition:all .18s ease;
+}
+.dt-apply button:hover{ background:var(--accent); color:#fff; }
+
+.tag-readonly{
+  display:inline-block;
+  font-family:var(--mono);
+  font-size:12px;
+  padding:6px 10px;
+  border:1px solid var(--line-strong);
+  border-radius:3px;
+  background:#EEF3F7;
+  color:var(--ink);
+}
+
+.kv{
+  display:flex; justify-content:space-between;
+  padding:7px 0;
+  border-bottom:1px solid var(--line);
+  font-size:12.5px;
+}
+.kv:last-child{ border-bottom:none; }
+.kv .k{ color:var(--ink-dim); }
+.kv .v{ font-family:var(--mono); font-weight:600; }
+
+.footer-disclaimer{
+  margin-top:8px;
+  padding:14px 16px;
+  border:1px solid var(--line-strong);
+  border-radius:6px;
+  background:rgba(238,243,247,.9);
+  font-size:11.5px;
+  color:var(--ink-dim);
+  line-height:1.7;
+}
+.footer-disclaimer b{ color:var(--ink); }
+
+.alert-banner{
+  margin:0 0 14px;
+  padding:10px 12px;
+  border-radius:var(--r);
+  border:1px solid var(--line-strong);
+  font-size:12px;
+  line-height:1.55;
+  display:none;
+}
+.alert-banner.show{ display:block; animation:flagIn .3s ease both; }
+.alert-banner.warn{
+  background:var(--amber-soft);
+  border-color:#E4D09A;
+  color:var(--amber);
+}
+.alert-banner.bad{
+  background:var(--red-soft);
+  border-color:#E0BDBD;
+  color:var(--red);
+}
+.alert-banner.ok{
+  background:var(--green-soft);
+  border-color:#BFD9C8;
+  color:var(--green);
+}
+.input-out{
+  border-color:var(--red) !important;
+  background:var(--red-soft) !important;
+}
+
+@keyframes brandIn{
+  from{ opacity:0; transform:translateY(8px); }
+  to{ opacity:1; transform:none; }
+}
+@keyframes fadeDown{
+  from{ opacity:0; transform:translateY(-10px); }
+  to{ opacity:1; transform:none; }
+}
+@keyframes fadeUp{
+  from{ opacity:0; transform:translateY(10px); }
+  to{ opacity:1; transform:none; }
+}
+@keyframes moduleIn{
+  from{ opacity:0; transform:translateY(8px); }
+  to{ opacity:1; transform:none; }
+}
+@keyframes flagIn{
+  from{ opacity:0; transform:scale(.96); }
+  to{ opacity:1; transform:none; }
+}
+
+@media (max-width:960px){
+  .app{ grid-template-columns:1fr; }
+  .rail{
+    position:relative; height:auto;
+    padding:18px 16px 12px;
+  }
+  .tabs{
+    flex-direction:row;
+    overflow-x:auto;
+    gap:6px;
+    padding-bottom:4px;
+  }
+  .tab{ white-space:nowrap; flex:0 0 auto; }
+  .tab:hover{ transform:none; }
+  .rail-foot{ display:none; }
+  .masthead, .patient-bar, .main{ padding-left:16px; padding-right:16px; }
+  .result-panel{ position:static; }
+  .grid2{ grid-template-columns:1fr; }
+}
+@media (max-width:640px){
+  .patient-inner{ gap:8px; }
+  .pb-item{ border-left:none; padding:2px 0; }
+  .pb-item input, .pb-item select{ width:68px; }
+  .pb-note{ width:100%; margin-left:0; }
+  .dt-controls{ grid-template-columns:1fr; }
+  .mast-copy h1{ font-size:22px; }
+}
+
+@media print{
+  body{ background:#fff; }
+  body::before, .rail, .patient-bar{ display:none !important; }
+  .app{ display:block; }
+  .module{ display:block !important; page-break-inside:avoid; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+  html{ scroll-behavior:auto; }
+}
+
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&family=Sora:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap"></noscript>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="模块导航">
+    <div class="rail-brand">
+      <div class="rail-mark"><span>CRRT</span></div>
+      <div class="rail-sub">Bedside Calc</div>
+      <div class="rail-meta">v1.2 · 临床辅助计算</div>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="功能模块">
+      <button type="button" class="tab active" role="tab" aria-selected="true" data-mod="dose" id="tab-dose"><span class="n">01</span>治疗剂量</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-mod="uf" id="tab-uf"><span class="n">02</span>净超滤 · 液体</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-mod="anticoag" id="tab-anticoag"><span class="n">03</span>抗凝方案</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-mod="fluid" id="tab-fluid"><span class="n">04</span>置换液配方</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-mod="bicarb" id="tab-bicarb"><span class="n">05</span>碳酸氢钠</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-mod="abx" id="tab-abx"><span class="n">06</span>抗菌药物</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-mod="ref" id="tab-ref"><span class="n">07</span>参考文献</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-mod="summary" id="tab-summary"><span class="n">08</span>结果汇总</button>
+    </nav>
+    <div class="rail-foot">辅助参考 · 不替代临床判断<br>决策须由资质医师确认</div>
+  </aside>
+
+  <div class="stage">
+    <header class="masthead">
+      <div class="masthead-inner">
+        <div class="mast-copy">
+          <h1>临床辅助计算工具</h1>
+          <p>剂量 · 液体 · 抗凝 · 置换液 · 补碱 · 抗菌 —— 床旁秒级联动演算</p>
+        </div>
+        <div class="mast-status">
+          <div class="stat-pill">KDIGO <strong>20–25</strong> ml/kg/h</div>
+          <div class="stat-pill">FF 警戒 <strong>&gt;20–25%</strong></div>
+          <div class="stat-pill">2026-07</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="patient-bar">
+      <div class="patient-inner">
+        <div class="pb-item"><label for="pWeight">体重</label><input type="number" id="pWeight" value="65" min="1" max="300" step="0.5" oninput="recalcAll()"><span class="unit">kg</span></div>
+        <div class="pb-item pb-stack">
+          <div class="pb-row">
+            <label for="pQb">血流速度</label><input type="number" id="pQb" value="150" min="50" max="400" step="5" placeholder="100–200" oninput="recalcAll()"><span class="unit">ml/min</span>
+          </div>
+          <div class="pb-hint" id="qbRangeHint">常用 100–200</div>
+        </div>
+        <div class="pb-item"><label for="pHct">Hct</label><input type="number" id="pHct" value="30" min="10" max="60" step="1" oninput="recalcAll()"><span class="unit">%</span></div>
+        <div class="pb-item"><label for="pHours">计划时长</label><input type="number" id="pHours" value="24" min="1" max="168" step="1" oninput="recalcAll()"><span class="unit">h</span></div>
+        <div class="pb-item">
+          <label for="pLiver">肝功能 / 循环</label>
+          <select id="pLiver" onchange="recalcAll()" style="width:118px;">
+            <option value="normal">正常</option>
+            <option value="abnormal">衰竭或严重休克</option>
+          </select>
+        </div>
+        <div class="pb-note">SHARED VITALS</div>
+      </div>
+      <div class="alert-banner bad" id="vitalsAlert" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="main">
+
+<!-- ============ MODULE 01 ============ -->
+  <div class="module active" id="mod-dose" role="tabpanel" aria-labelledby="tab-dose">
+    <div class="module-head">
+      <div class="module-title">一、治疗剂量计算</div>
+      <div class="module-desc">根据 CRRT 模式和患者参数，计算处方剂量、稀释因子及滤过分数，评估 KDIGO 达标情况。</div>
+    </div>
+    <div class="alert-banner warn" id="doseModeAlert" role="status"></div>
+    <div class="dep-strip">
+      <div class="dep-group">接收 <span class="dep-arrow">←</span> 患者基础参数</div>
+      <div class="dep-group">输出 <span class="dep-arrow">→</span> <span class="dep-chip">模块二 · 废液量/FF</span><span class="dep-chip">模块六 · 模式/剂量</span></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card" style="margin-bottom:0;">
+        <h3>处方参数</h3>
+        <div class="field">
+          <label>治疗模式</label>
+          <select id="doseMode" onchange="onModeChange()">
+            <option value="CVVH">CVVH（血液滤过）</option>
+            <option value="CVVHD">CVVHD（血液透析）</option>
+            <option value="CVVHDF" selected>CVVHDF（滤过透析）</option>
+            <option value="SCUF">SCUF（缓慢连续超滤）</option>
+          </select>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>前置换液速率 <span class="unit">ml/h</span></label>
+            <input type="number" id="doseQpre" value="600" step="50" placeholder="500–1500" oninput="recalcAll()">
+            <div class="field-hint" id="qpreRangeHint">常用 500–1500；与后置换合计达剂量目标</div>
+          </div>
+          <div class="field">
+            <label id="doseQpostLabel">后置换/透析液速率 <span class="unit">ml/h</span></label>
+            <input type="number" id="doseQpost" value="600" step="50" placeholder="500–1500" oninput="recalcAll()">
+            <div class="field-hint" id="qpostRangeHint">常用 500–1500；SCUF 时通常为 0</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>机设超滤量 <span class="unit">ml/h</span> <span class="chip sync" id="doseMachineUFTag">机器面板设置</span></label>
+          <input type="number" id="doseMachineUF" value="97.5" step="10" placeholder="50–500" oninput="onMachineUFEdit()">
+          <div class="field-hint" id="doseMachineUFRangeHint">常用 50–500（净超滤 + 额外入量）</div>
+          <div class="field-hint" id="doseMachineUFHint">默认随净超滤+额外入量自动变化；仅当手输本框时才反推净超滤</div>
+        </div>
+        <div class="field">
+          <label>额外入量合计 <span class="unit">ml/h</span></label>
+          <div class="tag-readonly" id="doseExtraSumView">0</div>
+          <div class="field-hint" id="doseExtraBreakHint">枸橼酸 + 外源补碱(模块五/二) + 置换液B液 + 钙剂 + 其他</div>
+        </div>
+        <div class="field">
+          <label>净超滤率 UFNET <span class="unit">ml/h</span> <span class="chip sync" id="doseUFNETSyncTag">与模块二联动</span></label>
+          <input type="number" id="doseUFNET" value="97.5" step="10" oninput="onDoseUFNETEdit()">
+          <div class="field-hint" id="doseUFNETHint">患者净脱水；参考 1.0–2.0 ml/kg/h；= 机设超滤 − 额外入量</div>
+        </div>
+      </div>
+
+      <div class="result-panel">
+        <h3>计算结果</h3>
+        <div class="result-row"><div class="result-label">血浆流速 Qp</div><div class="result-value" id="rQp">–<span class="u">ml/h</span></div></div>
+        <div class="result-row"><div class="result-label">稀释因子</div><div class="result-value" id="rDF">–</div></div>
+        <div class="result-row"><div class="result-label">废液总量</div><div class="result-value" id="rEffluent">–<span class="u">ml/h</span></div></div>
+        <div class="result-row"><div class="result-label">处方剂量</div><div class="result-value" id="rDose">–<span class="u">ml/kg/h</span></div></div>
+        <div class="result-row"><div class="result-label">实际交付剂量</div><div class="result-value" id="rDeliveredDose">–<span class="u">ml/kg/h</span></div></div>
+        <div class="result-row"><div class="result-label">滤过分数 FF</div><div class="result-value" id="rFF">–</div></div>
+        <div id="doseBadges"></div>
+        <div class="note">血浆流速 Qp = Qb×(1−Hct)×60（未扣再循环）。实际交付剂量 = 处方剂量 × 稀释因子，反映前稀释对有效清除的影响。FF ≈ 废液总量 /（血浆流速 + 前置换液速率），&gt;20–25% 提示凝血风险升高。KDIGO 目标 20–25 ml/kg/h（以实际交付剂量评估更准确）。SCUF 时前/后置换不计入废液与稀释因子。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 02 ============ -->
+  <div class="module" id="mod-uf" role="tabpanel" aria-labelledby="tab-uf">
+    <div class="module-head">
+      <div class="module-title">二、净超滤量与液体管理</div>
+      <div class="module-desc">汇总各通道入量，推算机器超滤设置值，并给出 24h 液体平衡预测与 ROSE 分期建议。</div>
+    </div>
+    <div class="dep-strip">
+      <div class="dep-group">接收 <span class="dep-arrow">←</span> <span class="dep-chip">模块一 · 废液量/FF</span><span class="dep-chip">模块三 · 枸橼酸入量</span><span class="dep-chip">模块五 · 碳酸氢钠入量</span></div>
+      <div class="dep-group">输出 <span class="dep-arrow">→</span> 机器超滤设置</div>
+    </div>
+
+    <div class="grid2">
+      <div style="margin-bottom:0;">
+        <div class="card">
+          <h3>目标净超滤</h3>
+          <div class="row2">
+            <div class="field">
+              <label>目标 UFNET <span class="unit">ml/kg/h（建议 1.0–2.0）</span></label>
+              <input type="number" id="ufTarget" value="1.5" step="0.1" oninput="onUfTargetEdit()">
+              <div class="field-hint" id="ufTargetHint">折合 ml/h = 目标 × 体重，并同步至模块一</div>
+            </div>
+            <div class="field">
+              <label>ROSE 容量分期</label>
+              <select id="ufPhase" onchange="recalcAll()">
+                <option value="rescue">复苏期 Rescue</option>
+                <option value="optimization">优化期 Optimization</option>
+                <option value="stabilization" selected>稳定期 Stabilization</option>
+                <option value="evacuation">撤离期 Evacuation</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <h3>入量清单（用于反推机器超滤设置）</h3>
+          <div class="field">
+            <label>枸橼酸速率 <span class="unit">ml/h</span> <span class="chip sync" id="ufCitrateTag">未使用RCA</span></label>
+            <input type="number" id="ufCitrateRate" value="0" readonly>
+          </div>
+          <div class="field">
+            <label>碳酸氢钠速率 <span class="unit">ml/h</span> <span class="chip sync" id="ufBicarbTag">来自模块五</span></label>
+            <input type="number" id="ufBicarbRate" value="0" step="1" oninput="onBicarbManualEdit()">
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>钙剂速率 <span class="unit">ml/h（RCA时经独立通道）</span></label>
+              <input type="number" id="ufCalciumRate" value="0" step="1" oninput="onExtraIntakeEdit()">
+            </div>
+            <div class="field">
+              <label>其他静脉入量 <span class="unit">ml/h</span></label>
+              <input type="number" id="ufOtherRate" value="0" step="10" oninput="onExtraIntakeEdit()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-panel">
+        <h3>计算结果</h3>
+        <div class="result-row"><div class="result-label">额外入量合计</div><div class="result-value" id="rUFsum">–<span class="u">ml/h</span></div></div>
+        <div class="result-row"><div class="result-label">机器 UFNET 设置</div><div class="result-value" id="rUFmachine">–<span class="u">ml/h</span></div></div>
+        <div class="result-row"><div class="result-label">全程预计脱水量</div><div class="result-value" id="rUFtotal">–<span class="u">ml</span></div></div>
+        <div class="result-row"><div class="result-label">其中患者净脱水（约）</div><div class="result-value" id="rUFnetPatient">–<span class="u">ml</span></div></div>
+        <div class="note" id="ufPhaseNote"></div>
+        <div class="note" id="ufContextNote" style="border-top:none;padding-top:0;"></div>
+        <div class="note" id="ufFormulaNote" style="border-top:none;padding-top:0;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 03 ============ -->
+  <div class="module" id="mod-anticoag" role="tabpanel" aria-labelledby="tab-anticoag">
+    <div class="module-head">
+      <div class="module-title">三、抗凝方案</div>
+      <div class="module-desc">按决策树评估 HIT / 出血风险 / 肝功能状态，给出推荐方案；6 种策略剂量随体重、血流速度实时更新。</div>
+    </div>
+    <div class="alert-banner bad" id="anticoagConflictAlert" role="status"></div>
+    <div class="dep-strip">
+      <div class="dep-group">接收 <span class="dep-arrow">←</span> 患者基础参数、肝功能状态</div>
+      <div class="dep-group">输出 <span class="dep-arrow">→</span> <span class="dep-chip">模块二 · 枸橼酸入量</span><span class="dep-chip">模块四 · 含钙/无钙</span><span class="dep-chip">模块五 · 碱基换算</span></div>
+    </div>
+
+    <div class="card">
+      <h3>抗凝方案决策树</h3>
+      <div class="dt-controls" style="grid-template-columns:1fr 1fr 1fr;">
+        <div class="field">
+          <label>是否存在 HIT（肝素诱导血小板减少症）</label>
+          <select id="dtHit" onchange="recalcAll()"><option value="no">否</option><option value="yes">是</option></select>
+        </div>
+        <div class="field">
+          <label>出血风险等级
+            <button type="button" class="hint-trigger" id="btnBleedHint" aria-expanded="false" aria-controls="bleedHintPop" onclick="toggleBleedHint(event)">指标</button>
+          </label>
+          <select id="dtBleed" onchange="recalcAll()"><option value="low">低</option><option value="mid">中等</option><option value="high">高</option></select>
+          <div class="hint-popover" id="bleedHintPop" role="dialog" aria-label="出血风险分层指标">
+            <h4>出血风险分层参考指标</h4>
+            <ul>
+              <li class="lv-low"><strong>低</strong>无明显活动性出血；无近期大手术/重大创伤；凝血大致正常；PLT 无明显低下。</li>
+              <li class="lv-mid"><strong>中等</strong>近期有创操作或小手术；轻度凝血异常；既往出血史已控制；需权衡抗凝强度。</li>
+              <li class="lv-high"><strong>高</strong>活动性出血或极高再出血风险；近期颅内出血/大手术；严重凝血障碍；PLT &lt; 30×10⁹/L 等需谨慎或避免全身抗凝。</li>
+            </ul>
+            <p class="hint-foot">分层供决策树与萘莫司他剂量档参考，最终由临床综合判断；再次点击「指标」或点空白处关闭。</p>
+          </div>
+        </div>
+        <div class="field">
+          <label>PLT 计数 <span class="unit">×10⁹/L</span></label>
+          <input type="number" id="dtPlt" value="150" step="5" oninput="recalcAll()">
+        </div>
+      </div>
+      <p style="font-size:11px;color:var(--ink-faint);margin:-6px 0 12px;">肝功能/循环状态取自顶部共用参数；PLT 计数用于萘莫司他禁忌判断。</p>
+      <div class="dt-result" id="dtResultBox">
+        <h4>推荐方案</h4>
+        <div class="dt-rec" id="dtRec">—</div>
+        <div class="dt-reason" id="dtReason">—</div>
+        <div class="dt-apply" id="dtApply"></div>
+      </div>
+    </div>
+
+    <div class="seg" id="anticoagSeg">
+      <button class="active" data-ac="rca">局部枸橼酸 (RCA)</button>
+      <button data-ac="heparin">普通肝素</button>
+      <button data-ac="lmwh">低分子肝素</button>
+      <button data-ac="argatroban">阿加曲班</button>
+      <button data-ac="nafamostat">萘莫司他</button>
+      <button data-ac="none">无抗凝</button>
+    </div>
+
+    <div class="anticoag-card active" id="ac-rca">
+      <div class="grid2">
+        <div class="card" style="margin-bottom:0;">
+          <h3>剂量计算</h3>
+          <p style="font-size:12px;color:var(--ink-dim);margin:0 0 10px;">4% 枸橼酸钠速率 = 血流速度 × 1.3</p>
+          <div class="kv"><div class="k">4% 枸橼酸钠输注速率</div><div class="v" id="rcaRate">–</div></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h3>监测目标 · 注意事项</h3>
+          <table>
+            <tr><td>滤器后 iCa</td><td class="num">0.25–0.35 mmol/L</td></tr>
+            <tr><td>全身 iCa</td><td class="num">1.0–1.35 mmol/L</td></tr>
+            <tr><td>中毒预警</td><td>总钙/游离钙比值 &gt; 2.5</td></tr>
+            <tr><td>禁忌</td><td>肝衰竭、严重休克（可选萘莫司他替代）</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="anticoag-card" id="ac-heparin">
+      <div class="grid2">
+        <div class="card" style="margin-bottom:0;">
+          <h3>剂量计算</h3>
+          <div class="kv"><div class="k">首剂</div><div class="v" id="hepLoad">–</div></div>
+          <div class="kv"><div class="k">维持剂量</div><div class="v" id="hepMaint">–</div></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h3>监测目标 · 注意事项</h3>
+          <table>
+            <tr><td>APTT 目标</td><td class="num">基础值 1.5–2 倍</td></tr>
+            <tr><td>出血风险</td><td>6 种方案中最高，约 47%</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="anticoag-card" id="ac-lmwh">
+      <div class="grid2">
+        <div class="card" style="margin-bottom:0;">
+          <h3>剂量计算</h3>
+          <div class="kv"><div class="k">首剂</div><div class="v" id="lmwhLoad">–</div></div>
+          <div class="kv"><div class="k">追加（q4–6h）</div><div class="v" id="lmwhMaint">–</div></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h3>监测目标 · 注意事项</h3>
+          <table>
+            <tr><td>抗 Xa 目标</td><td class="num">0.25–0.35 U/ml</td></tr>
+            <tr><td>注意</td><td>不同品牌间剂量差异较大</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="anticoag-card" id="ac-argatroban">
+      <div class="grid2">
+        <div class="card" style="margin-bottom:0;">
+          <h3>剂量计算</h3>
+          <p style="font-size:12px;color:var(--ink-dim);margin:0 0 10px;">起始速率 1.5 μg/kg/min 持续输注</p>
+          <div class="kv"><div class="k">持续输注速率</div><div class="v" id="argRate">–</div></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h3>监测目标 · 注意事项</h3>
+          <table>
+            <tr><td>APTT 目标</td><td class="num">基础值 1.5–3 倍</td></tr>
+            <tr><td>适应症</td><td>HIT 患者首选</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="anticoag-card" id="ac-nafamostat">
+      <div class="grid2">
+        <div class="card" style="margin-bottom:0;">
+          <h3>出血风险分层给药</h3>
+          <div class="field">
+            <label>出血风险分层</label>
+            <select id="nmBleedRisk" onchange="recalcAll()">
+              <option value="low">低出血风险（0.3–0.5 mg/kg/h）</option>
+              <option value="mid" selected>中等出血风险（0.2–0.3 mg/kg/h）</option>
+              <option value="high">高出血风险（0.1–0.2 mg/kg/h）</option>
+            </select>
+          </div>
+          <div class="kv"><div class="k">建议起始速率</div><div class="v" id="nmRate">–</div></div>
+          <p style="font-size:11px;color:var(--ink-faint);margin-top:8px;">调整幅度：每 5–10 mg/h 递增或递减，根据 APTT 调整。</p>
+          <div id="nmPltWarn"></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h3>监测目标 · 适应症优先级</h3>
+          <table>
+            <tr><td>滤器后 APTT</td><td class="num">80–100 s</td></tr>
+            <tr><td>体内 APTT</td><td class="num">40–50 s</td></tr>
+            <tr><td>ACT（体外）</td><td class="num">120–180 s</td></tr>
+            <tr><td>禁忌</td><td>活动性出血；PLT &lt; 30×10⁹/L</td></tr>
+          </table>
+          <div class="pillrow">
+            <span class="pill">1. HIT — 强推荐</span>
+            <span class="pill">2. 高出血风险 — 强推荐</span>
+            <span class="pill">3. 肝功能障碍 — 推荐</span>
+            <span class="pill">4. 常规可选</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="anticoag-card" id="ac-none">
+      <div class="card" style="margin-bottom:0;">
+        <h3>无抗凝方案</h3>
+        <table>
+          <tr><td>预冲方式</td><td>肝素盐水预冲 + 定期生理盐水冲洗</td></tr>
+          <tr><td>监测</td><td>密切观察滤器凝血情况</td></tr>
+          <tr><td>注意</td><td>滤器寿命通常较短，有条件时尽量避免使用</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 04 ============ -->
+  <div class="module" id="mod-fluid" role="tabpanel" aria-labelledby="tab-fluid">
+    <div class="module-head">
+      <div class="module-title">四、置换液配方</div>
+      <div class="module-desc">根据抗凝方式、肝功能状态与预计治疗时长自动给出配方方向，并提供成品液与经典配方参考。</div>
+    </div>
+    <div class="dep-strip">
+      <div class="dep-group">接收 <span class="dep-arrow">←</span> <span class="dep-chip">模块三 · 抗凝方式</span> 肝功能状态、计划时长</div>
+      <div class="dep-group">输出 <span class="dep-arrow">→</span> <span class="dep-chip">模块五 · 枸橼酸抗凝标识</span></div>
+    </div>
+
+    <div class="card">
+      <h3>配方推荐方向</h3>
+      <div class="row2" style="margin-bottom:12px;">
+        <div class="field"><label>当前抗凝方式</label><div class="tag-readonly" id="fluidAnticoagTag">局部枸橼酸 (RCA)</div></div>
+        <div class="field"><label>预计治疗时长</label><div class="tag-readonly" id="fluidHoursTag">24 h</div></div>
+      </div>
+      <table>
+        <tr><td style="width:120px;">钙含量</td><td id="fluidCalciumRec">–</td></tr>
+        <tr><td>缓冲液</td><td id="fluidBufferRec">–</td></tr>
+        <tr><td>磷含量</td><td id="fluidPhosphateRec">–</td></tr>
+      </table>
+      <div class="ref-card" style="margin-top:12px;" id="fluidWarn"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card" style="margin-bottom:0;">
+        <h3>置换液选项</h3>
+        <div class="field">
+          <label>选择置换液 / 透析液产品</label>
+          <select id="fluidProduct" onchange="onFluidProductChange()">
+            <option value="qs_phos">青山利康 磷/碳酸氢钠血滤置换液 (4K-1.25Ca)</option>
+            <option value="qs_nophos">青山利康 碳酸氢钠血滤置换液 (2K-1.5Ca)</option>
+            <option value="qs_base">青山利康 血液滤过置换基础液 (A 液)</option>
+            <option value="phoxillum">Phoxillum（Baxter/Vantive）</option>
+            <option value="multibic">multiBic / multiPlus（Fresenius）</option>
+            <option value="prismasol">Prismasol 系列（Baxter/金宝）</option>
+            <option value="cica">无钙置换液（Ci-Ca 专用）</option>
+            <option value="hengrui">枸橼酸钠血滤置换液（恒瑞）</option>
+            <option value="port">改良 Port 配方（需现配 A/B 液）</option>
+          </select>
+        </div>
+        <div class="kv"><div class="k">规格 / 袋容量</div><div class="v" id="fluidBagSpec">–</div></div>
+        <div class="kv"><div class="k">缓冲体系</div><div class="v" id="fluidBufSpec">–</div></div>
+        <div class="kv"><div class="k">K⁺ / Ca²⁺ / 磷</div><div class="v" id="fluidElectroSpec">–</div></div>
+        <div class="kv"><div class="k">置换+透析液速率</div><div class="v" id="fluidRateUsed">–</div></div>
+        <div class="field" id="fluidKSpecWrap" style="display:none;margin-top:10px;">
+          <label>当前钾规格 <span class="unit">mmol/L</span></label>
+          <select id="fluidKSpec" onchange="recalcAll()"></select>
+          <div class="field-hint">部分产品有 0K / 含钾多规格，请与包装一致</div>
+        </div>
+        <p class="note" id="fluidProductNote" style="margin-top:10px;"></p>
+        <div class="ref-card" id="fluidKPanel" style="display:none;margin-top:12px;">
+          <b>本置换液不含钾（或当前为 0K）— 需外加氯化钾</b>
+          <div class="field" style="margin-top:10px;margin-bottom:8px;">
+            <label>目标液钾浓度 <span class="unit">mmol/L</span></label>
+            <select id="fluidKTarget" onchange="recalcAll()">
+              <option value="2">2（偏低血钾慎用高目标时的过渡）</option>
+              <option value="3">3</option>
+              <option value="4" selected>4（常用目标，对应选 K⁺ 4 mmol/L 液）</option>
+            </select>
+          </div>
+          <div class="kv"><div class="k">每袋需加 K⁺</div><div class="v" id="rFluidKMmol">–</div></div>
+          <div class="kv"><div class="k">折合 10% KCl</div><div class="v" id="rFluidKCl10">–</div></div>
+          <div class="kv"><div class="k">折合 15% KCl</div><div class="v" id="rFluidKCl15">–</div></div>
+          <div class="kv"><div class="k">全程累计（按袋数）</div><div class="v" id="rFluidKTotal">–</div></div>
+          <div class="kv"><div class="k">约合钾补充速率</div><div class="v" id="rFluidKRate">–</div></div>
+          <p class="note" id="fluidKMethod" style="margin-top:10px;border-top-style:dashed;"></p>
+        </div>
+      </div>
+
+      <div class="result-panel" id="fluidBPanel">
+        <h3>B 液选项与使用剂量</h3>
+        <div class="field" id="fluidBSelectWrap">
+          <label>B 液选择</label>
+          <select id="fluidBOption" onchange="onExtraIntakeEdit()">
+            <option value="250">5% NaHCO₃ 250 ml（标准）</option>
+            <option value="125">5% NaHCO₃ 125 ml（减量）</option>
+            <option value="0">不使用外加 B 液</option>
+            <option value="custom">自定义体积</option>
+          </select>
+        </div>
+        <div class="field" id="fluidBCustomWrap" style="display:none;">
+          <label>自定义 B 液体积 <span class="unit">ml / 袋（批）</span></label>
+          <input type="number" id="fluidBCustom" value="250" step="25" min="0" oninput="onExtraIntakeEdit()">
+        </div>
+        <div class="result-row"><div class="result-label">是否需要外加 B 液</div><div class="result-value" id="rFluidNeedB">–</div></div>
+        <div class="result-row"><div class="result-label">每袋（批）B 液剂量</div><div class="result-value" id="rFluidBPerBag">–<span class="u">ml</span></div></div>
+        <div class="result-row"><div class="result-label">预计使用袋（批）数</div><div class="result-value" id="rFluidBags">–</div></div>
+        <div class="result-row"><div class="result-label">B 液累计用量</div><div class="result-value" id="rFluidBTotal">–<span class="u">ml</span></div></div>
+        <div class="result-row"><div class="result-label">折合 5% NaHCO₃ 速率</div><div class="result-value" id="rFluidBRate">–<span class="u">ml/h</span></div></div>
+        <div class="result-row"><div class="result-label">混合后 HCO₃⁻（约）</div><div class="result-value" id="rFluidHCO3">–</div></div>
+        <div class="note" id="fluidBNote">选择需配 B 液的产品后，将按治疗时长与置换/透析液速率估算袋数与 B 液总量。</div>
+      </div>
+    </div>
+
+    <div class="card scroll-x" style="margin-top:16px;">
+      <h3>成品置换液 / 透析液参数对照（单位 mmol/L）</h3>
+      <table>
+        <thead>
+        <tr><th>产品类型</th><th>缓冲液</th><th>Na⁺</th><th>K⁺</th><th>Ca²⁺</th><th>Mg²⁺</th><th>HCO₃⁻</th><th>磷</th><th>B 液</th></tr>
+        </thead>
+        <tbody>
+        <tr><td>青山利康含磷 (4K-1.25Ca)</td><td>HCO₃⁻</td><td class="num">140</td><td class="num">4</td><td class="num">1.25</td><td class="num">1.0</td><td class="num">32</td><td class="num">0.2</td><td>无需</td></tr>
+        <tr><td>青山利康无磷 (2K-1.5Ca)</td><td>HCO₃⁻</td><td class="num">140</td><td class="num">2</td><td class="num">1.5</td><td class="num">1.0</td><td class="num">32</td><td class="num">0</td><td>无需</td></tr>
+        <tr><td>青山利康基础液 (A 液)</td><td>需配 B 液</td><td class="num">113</td><td class="num">–</td><td class="num">1.6</td><td class="num">1.0</td><td class="num">–</td><td class="num">0</td><td>5% NaHCO₃ 250 ml</td></tr>
+        <tr><td>Phoxillum</td><td>HCO₃⁻</td><td class="num">140</td><td class="num">0/2</td><td class="num">1.5</td><td class="num">1.0</td><td class="num">32</td><td class="num">0.2</td><td>无需</td></tr>
+        <tr><td>multiBic / multiPlus</td><td>HCO₃⁻</td><td class="num">140</td><td class="num">2–4</td><td class="num">1.5–3.5</td><td class="num">1.0</td><td class="num">32–35</td><td class="num">0–0.5</td><td>无需</td></tr>
+        <tr><td>Prismasol 系列</td><td>乳酸盐</td><td class="num">138</td><td class="num">0/2/4</td><td class="num">1.75</td><td class="num">0.5</td><td class="num">–</td><td class="num">0</td><td>无需</td></tr>
+        <tr><td>无钙置换液 (Ci-Ca)</td><td>HCO₃⁻</td><td class="num">140</td><td class="num">2</td><td class="num">0</td><td class="num">1.0</td><td class="num">32</td><td class="num">0</td><td>无需</td></tr>
+        <tr><td>枸橼酸钠血滤置换液</td><td>枸橼酸</td><td class="num">–</td><td class="num">–</td><td class="num">0</td><td class="num">–</td><td class="num">–</td><td class="num">0</td><td>无需</td></tr>
+        <tr><td>改良 Port 配方</td><td>A+B 现配</td><td class="num">143</td><td class="num">–</td><td class="num">1.4</td><td class="num">1.56</td><td class="num">34.9</td><td class="num">0</td><td>5% NaHCO₃ 250 ml</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-bottom:0;" id="fluidPortDetail">
+      <h3>改良 Port / 基础液配制要点</h3>
+      <p style="font-size:12px;margin:0 0 8px;" id="fluidMixA"><b>A 液：</b>选择产品后显示</p>
+      <p style="font-size:12px;margin:0 0 8px;" id="fluidMixB"><b>B 液：</b>选择产品后显示</p>
+      <p style="font-size:12px;margin:0;color:var(--ink-dim);" id="fluidMixNote">钙与碳酸氢根须分袋/分通道，禁止直接混合。</p>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 05 ============ -->
+  <div class="module" id="mod-bicarb" role="tabpanel" aria-labelledby="tab-bicarb">
+    <div class="module-head">
+      <div class="module-title">五、碳酸氢钠使用</div>
+      <div class="module-desc">按体重与 BE 值计算补碱量；若使用枸橼酸抗凝，同步给出碱基等效换算。</div>
+    </div>
+    <div class="alert-banner warn" id="bicarbSyncAlert" role="status"></div>
+    <div class="dep-strip">
+      <div class="dep-group">接收 <span class="dep-arrow">←</span> <span class="dep-chip">模块三 · 枸橼酸速率</span></div>
+      <div class="dep-group">输出 <span class="dep-arrow">→</span> <span class="dep-chip">模块二 · 碳酸氢钠入量</span></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card" style="margin-bottom:0;">
+        <h3>补碱计算</h3>
+        <div class="field">
+          <label>碱剩余 BE 值 <span class="unit">mmol/L（输入绝对值）</span></label>
+          <input type="number" id="beValue" value="0" step="0.5" oninput="recalcAll()">
+        </div>
+        <p style="font-size:11px;color:var(--ink-faint);margin:10px 0 0;">公式：补碱量(mmol) = |BE| × 0.5 × 体重(kg)；5% NaHCO₃(ml) = 补碱量 ÷ 0.6</p>
+        <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-dim);margin-top:14px;">
+          <input type="checkbox" id="bicarbAutoSync" checked onchange="recalcAll()" style="width:auto;">
+          将估算维持速率自动同步至模块二
+        </label>
+      </div>
+
+      <div class="result-panel">
+        <h3>计算结果</h3>
+        <div class="result-row"><div class="result-label">NaHCO₃ 总需要量</div><div class="result-value" id="rBicarbMmol">–<span class="u">mmol</span></div></div>
+        <div class="result-row"><div class="result-label">折算 5% NaHCO₃ 体积</div><div class="result-value" id="rBicarbMl">–<span class="u">ml</span></div></div>
+        <div class="result-row"><div class="result-label">首次给予量（1/3–1/2）</div><div class="result-value" id="rBicarbFirst">–<span class="u">ml</span></div></div>
+        <div class="result-row"><div class="result-label">估算维持速率</div><div class="result-value" id="rBicarbMaintRate">–<span class="u">ml/h</span></div></div>
+        <div class="note">首次给予计算量的 1/3–1/2，4–8 h 内滴注；维持速率按剩余量约 6h 匀速输注估算，仅供参考。</div>
+      </div>
+    </div>
+
+    <div class="ref-card" id="citrateOffsetCard" style="margin-top:2px;">
+      <b>枸橼酸抗凝碱基换算：</b>1 分子枸橼酸代谢产生 3 分子碳酸氢钠；10 ml 4% 枸橼酸钠 ≈ 代谢产生 7 ml 5% 碳酸氢钠。<span id="citrateOffsetText"></span>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 06 ============ -->
+  <div class="module" id="mod-abx" role="tabpanel" aria-labelledby="tab-abx">
+    <div class="module-head">
+      <div class="module-title">六、抗菌药物剂量调整</div>
+      <div class="module-desc">基于《连续性肾替代治疗抗菌药物剂量调整专家共识（2024）》整理的常用药物剂量参考。</div>
+    </div>
+    <div class="dep-strip">
+      <div class="dep-group">接收 <span class="dep-arrow">←</span> <span class="dep-chip">模块一 · 模式/处方剂量</span></div>
+    </div>
+
+    <div class="card">
+      <div class="row2">
+        <div class="kv"><div class="k">当前模式</div><div class="v" id="abxMode">–</div></div>
+        <div class="kv"><div class="k">当前处方剂量</div><div class="v" id="abxDose">–</div></div>
+      </div>
+      <div class="row2" style="margin-top:11px;">
+        <div class="field">
+          <label>患者残余肾功能</label>
+          <select id="abxResidualRenal" onchange="recalcAll()">
+            <option value="none">无残余肾功能</option>
+            <option value="partial">部分保留（有尿量）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>美罗培南目标 MIC <span class="unit">mg/L</span></label>
+          <input type="number" id="abxMic" value="2" step="1" oninput="recalcAll()">
+        </div>
+      </div>
+      <div class="note" id="abxMeroRec" style="border-top:none;padding-top:8px;"></div>
+    </div>
+
+    <div class="card scroll-x">
+      <h3>剂量调整三要素：CRRT 模式/剂量 ＋ 药物特性（Vd / 清除途径） ＋ 患者状态（器官功能 / MIC）</h3>
+      <table>
+        <thead><tr><th>药物类别</th><th>代表药物</th><th>CRRT 剂量特点</th></tr></thead>
+        <tbody>
+        <tr><td>糖肽类</td><td>万古霉素</td><td>负荷 20 mg/kg；CVVH 500 mg q8h；CVVHDF 500 mg q12h；<span class="chip warn">强推荐 TDM</span></td></tr>
+        <tr><td>碳青霉烯类</td><td>美罗培南</td><td>MIC=8 时 2g q8h，或 3–6g 持续输注</td></tr>
+        <tr><td>β-内酰胺酶抑制剂</td><td>哌拉西林-他唑巴坦</td><td>CVVHDF 4.5g q8h；推荐延长输注 4h</td></tr>
+        <tr><td>四代头孢</td><td>头孢吡肟</td><td>高剂量时警惕<span class="chip bad">神经毒性</span></td></tr>
+        <tr><td>氨基糖苷类</td><td>阿米卡星</td><td>高负荷 25–30 mg/kg；延长给药间隔；<span class="chip warn">强推荐 TDM</span></td></tr>
+        <tr><td>脂肽类</td><td>达托霉素</td><td>6–10 mg/kg qd（根据 CRRT 剂量调整）</td></tr>
+        <tr><td>噁唑烷酮类</td><td>利奈唑胺</td><td>无需调整；<span class="chip ok">建议 TDM</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ MODULE 07 ============ -->
+  <div class="module" id="mod-ref" role="tabpanel" aria-labelledby="tab-ref">
+    <div class="module-head">
+      <div class="module-title">七、数据来源与参考文献</div>
+      <div class="module-desc">全局知识库层，为所有模块提供指南依据、参数基准与文献溯源。</div>
+    </div>
+
+    <div class="card scroll-x">
+      <h3>核心参考指南</h3>
+      <table>
+        <thead><tr><th>编号</th><th>指南 / 文献</th><th>年份</th><th>覆盖模块</th></tr></thead>
+        <tbody>
+        <tr><td class="num">1</td><td>KDIGO AKI 临床实践指南</td><td class="num">2012</td><td>模块一</td></tr>
+        <tr><td class="num">2</td><td>中国血液净化标准操作规程 (SOP)</td><td class="num">–</td><td>全部模块</td></tr>
+        <tr><td class="num">3</td><td>CRRT 抗菌药物剂量调整专家共识</td><td class="num">2024</td><td>模块六</td></tr>
+        <tr><td class="num">4</td><td>NCBI StatPearls CRRT 综述</td><td class="num">–</td><td>模块一、二</td></tr>
+        <tr><td class="num">5</td><td>UAB CRRT Academy 公式集</td><td class="num">–</td><td>模块一、二</td></tr>
+        <tr><td class="num">6</td><td>Critical Care Medicine 碳酸氢钠研究</td><td class="num">2024</td><td>模块五</td></tr>
+        <tr><td class="num">7</td><td>甲磺酸萘莫司他血液净化抗凝应用专家共识</td><td class="num">2024</td><td>模块三</td></tr>
+        <tr><td class="num">8</td><td>抗凝技术在危重症肾脏替代治疗应用的中国专家共识</td><td class="num">2023</td><td>模块三</td></tr>
+        <tr><td class="num">9</td><td>中国连续肾脏替代治疗处方液体应用临床实践指南</td><td class="num">2026</td><td>模块四</td></tr>
+        <tr><td class="num">10</td><td>CRRT 置换液临床应用分类专家共识</td><td class="num">2023</td><td>模块四</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>更新机制</h3>
+      <table>
+        <tr><td style="width:150px;">指南同步更新</td><td>每年 1–2 次；跟踪新版指南和共识，更新参数阈值和推荐等级</td></tr>
+        <tr><td>药品信息更新</td><td>每季度；新增获批药物/成品液，更新说明书信息</td></tr>
+        <tr><td>公式与算法校验</td><td>每半年；复核计算逻辑，纳入新发表的修正公式</td></tr>
+        <tr><td>紧急安全更新</td><td>即时；药品安全警示、指南紧急修订等</td></tr>
+      </table>
+    </div>
+
+    <div class="footer-disclaimer">
+      <b>本工具为临床辅助参考工具，不构成医疗建议或诊断依据。</b><br>
+      所有治疗决策必须由具备资质的临床医生根据患者实际情况做出最终判断；计算结果的可靠性依赖于输入参数的准确性（应使用实际体重、与机器一致的实际血流量）。工具基于群体指南数据，无法覆盖所有个体特殊情况；抗凝方案提供的为初始剂量建议，须根据实时监测指标（APTT / iCa / ACT 等）动态调整。萘莫司他国内临床经验相对有限，使用期间需定期监测血钾；成品置换液使用前应核对包装完整性、有效期及机器接口兼容性。使用本工具所做的任何临床决策，其责任由执行决策的医疗专业人员承担。
+    </div>
+  </div>
+
+  <!-- ============ MODULE 08: SUMMARY ============ -->
+  <div class="module" id="mod-summary" role="tabpanel" aria-labelledby="tab-summary">
+    <div class="module-head">
+      <div class="module-title">结果汇总</div>
+      <div class="module-desc">汇总各模块当前计算结果与警示信息，供床旁快速核对或打印留存。</div>
+    </div>
+    <div class="dep-strip">
+      <div class="dep-group">汇总 <span class="dep-arrow">←</span> 模块一 ~ 模块六 全部计算结果</div>
+      <div class="dep-group">
+        <button type="button" id="btnCopyAudit" onclick="copyAuditPack()" style="cursor:pointer;font-family:var(--cn);font-size:11px;padding:4px 10px;border:1px solid var(--line-strong);border-radius:3px;background:var(--accent-soft);color:var(--accent);">复制验算数据包</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div style="margin-bottom:0;">
+        <div class="card">
+          <h3>处方剂量报告</h3>
+          <div class="kv"><div class="k">治疗模式</div><div class="v" id="sumMode">–</div></div>
+          <div class="kv"><div class="k">处方剂量</div><div class="v" id="sumDose">–</div></div>
+          <div class="kv"><div class="k">实际交付剂量</div><div class="v" id="sumDelivered">–</div></div>
+          <div class="kv"><div class="k">滤过分数 FF</div><div class="v" id="sumFF">–</div></div>
+          <div class="kv"><div class="k">计入剂量的 UFNET</div><div class="v" id="sumDoseUFNET">–</div></div>
+          <p class="note" id="sumDoseNote" style="margin-top:10px;"></p>
+        </div>
+        <div class="card">
+          <h3>机器设置参数</h3>
+          <div class="kv"><div class="k">机设超滤量</div><div class="v" id="sumMachineUF">–</div></div>
+          <div class="kv"><div class="k">机器 UFNET 设置</div><div class="v" id="sumUFmachine">–</div></div>
+          <div class="kv"><div class="k">全程预计脱水量</div><div class="v" id="sumUFtotal">–</div></div>
+          <div class="kv"><div class="k">其中患者净脱水（约）</div><div class="v" id="sumUFnet">–</div></div>
+          <p class="note" id="sumUFformula" style="margin-top:10px;"></p>
+        </div>
+        <div class="card">
+          <h3>抗凝方案卡片</h3>
+          <div class="kv"><div class="k">当前方案</div><div class="v" id="sumAnticoag">–</div></div>
+          <div class="kv"><div class="k">关键剂量</div><div class="v" id="sumAnticoagDose">–</div></div>
+        </div>
+      </div>
+      <div style="margin-bottom:0;">
+        <div class="card">
+          <h3>置换液配方单</h3>
+          <div class="kv"><div class="k">选用产品</div><div class="v" id="sumFluidProduct">–</div></div>
+          <div class="kv"><div class="k">钙含量</div><div class="v" id="sumFluidCa">–</div></div>
+          <div class="kv"><div class="k">缓冲液</div><div class="v" id="sumFluidBuf">–</div></div>
+          <div class="kv"><div class="k">磷含量</div><div class="v" id="sumFluidPhos">–</div></div>
+          <div class="kv"><div class="k">B 液方案</div><div class="v" id="sumFluidB">–</div></div>
+          <div class="kv"><div class="k">B 液累计用量</div><div class="v" id="sumFluidBTotal">–</div></div>
+        </div>
+        <div class="card">
+          <h3>补碱方案</h3>
+          <div class="kv"><div class="k">NaHCO₃ 总量</div><div class="v" id="sumBicarbTotal">–</div></div>
+          <div class="kv"><div class="k">首次给予量</div><div class="v" id="sumBicarbFirst">–</div></div>
+        </div>
+        <div class="card">
+          <h3>临床警示信息</h3>
+          <div id="sumWarnings" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-disclaimer">本汇总由前 6 个模块的当前输入实时生成，切换标签页修改任一参数后本页会同步更新；仅供床旁核对参考，不作为独立医嘱依据。</div>
+  </div>
+
+    </div>
+  </div>
+  <div class="hint-backdrop" id="bleedHintBackdrop" onclick="closeBleedHint()"></div>
+</div>
+
+<script>
+  // ---------- Tabs ----------
+  function activateModule(modKey, pushHash){
+    const t = document.querySelector('.tab[data-mod="'+modKey+'"]');
+    const mod = document.getElementById('mod-'+modKey);
+    if(!t || !mod) return;
+    document.querySelectorAll('.tab').forEach(i=>{
+      i.classList.remove('active');
+      i.setAttribute('aria-selected', 'false');
+    });
+    document.querySelectorAll('.module').forEach(m=>m.classList.remove('active'));
+    t.classList.add('active');
+    t.setAttribute('aria-selected', 'true');
+    mod.classList.add('active');
+    mod.style.animation = 'none';
+    void mod.offsetWidth;
+    mod.style.animation = '';
+    if(pushHash !== false){
+      try{ history.replaceState(null, '', '#'+modKey); }catch(e){}
+    }
+  }
+
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click',()=> activateModule(t.dataset.mod));
+  });
+
+  window.addEventListener('hashchange', ()=>{
+    const key = (location.hash || '#dose').slice(1);
+    if(document.getElementById('mod-'+key)) activateModule(key, false);
+  });
+
+  // ---------- Anticoagulation segmented control ----------
+  document.querySelectorAll('#anticoagSeg button').forEach(btn=>{
+    btn.addEventListener('click',()=>{ setAnticoag(btn.dataset.ac); });
+  });
+
+  function setAnticoag(key){
+    document.querySelectorAll('#anticoagSeg button').forEach(b=>b.classList.toggle('active', b.dataset.ac===key));
+    document.querySelectorAll('.anticoag-card').forEach(c=>c.classList.remove('active'));
+    document.getElementById('ac-'+key).classList.add('active');
+    state.anticoag = key;
+    // 枸橼酸入量变化：固定净超滤，机设自动加减
+    if(ufSyncMode === 'machine') ufSyncMode = 'net';
+    recalcAll();
+  }
+
+  function closeBleedHint(){
+    const pop = document.getElementById('bleedHintPop');
+    const btn = document.getElementById('btnBleedHint');
+    const bd = document.getElementById('bleedHintBackdrop');
+    if(pop) pop.classList.remove('open');
+    if(bd) bd.classList.remove('open');
+    if(btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleBleedHint(ev){
+    if(ev){ ev.preventDefault(); ev.stopPropagation(); }
+    const pop = document.getElementById('bleedHintPop');
+    const btn = document.getElementById('btnBleedHint');
+    const bd = document.getElementById('bleedHintBackdrop');
+    if(!pop || !btn) return;
+    const open = !pop.classList.contains('open');
+    if(open){
+      pop.classList.add('open');
+      if(bd) bd.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+    } else {
+      closeBleedHint();
+    }
+  }
+
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'Escape') closeBleedHint();
+  });
+
+  function setAlert(id, type, html){
+    const el = document.getElementById(id);
+    if(!el) return;
+    if(!html){
+      el.className = 'alert-banner';
+      el.innerHTML = '';
+      return;
+    }
+    el.className = 'alert-banner show ' + (type || 'warn');
+    el.innerHTML = html;
+  }
+
+  function markOutOfRange(id, bad){
+    const el = document.getElementById(id);
+    if(el) el.classList.toggle('input-out', !!bad);
+  }
+
+  function onModeChange(){
+    const mode = document.getElementById('doseMode').value;
+    const lbl = document.getElementById('doseQpostLabel');
+    if(mode==='CVVHD') lbl.innerHTML = '透析液速率 <span class="unit">ml/h</span>';
+    else if(mode==='CVVH') lbl.innerHTML = '后置换液速率 <span class="unit">ml/h</span>';
+    else if(mode==='SCUF') lbl.innerHTML = '透析/置换液速率（通常为0） <span class="unit">ml/h</span>';
+    else lbl.innerHTML = '后置换/透析液速率 <span class="unit">ml/h</span>';
+    recalcAll();
+  }
+
+  function onBicarbManualEdit(){
+    bicarbManuallyEdited = true;
+    document.getElementById('bicarbAutoSync').checked = false;
+    // 额外入量变化：固定净超滤，机设自动 = 净超滤 + 额外入量
+    if(ufSyncMode === 'machine') ufSyncMode = 'net';
+    recalcAll();
+  }
+
+  const state = { anticoag:'rca' };
+  let bicarbManuallyEdited = false;
+  let fluidAutoSuggested = false;
+  /** 超滤三联同步来源：target=模块二目标 | net=模块一净超滤 | machine=机设超滤量 */
+  let ufSyncMode = 'target';
+  /** 最近一次决策树推荐的方案键，供冲突检测 */
+  let lastApplyKeys = ['rca'];
+
+  function onUfTargetEdit(){
+    ufSyncMode = 'target';
+    recalcAll();
+  }
+  function onDoseUFNETEdit(){
+    ufSyncMode = 'net';
+    recalcAll();
+  }
+  function onMachineUFEdit(){
+    ufSyncMode = 'machine';
+    recalcAll();
+  }
+
+  function onExtraIntakeEdit(){
+    // 钙剂/其他/置换液B液等变化时：固定净超滤，刷新机设
+    if(ufSyncMode === 'machine') ufSyncMode = 'net';
+    recalcAll();
+  }
+
+  function setRateInput(id, x){
+    document.getElementById(id).value = (Math.abs(x - Math.round(x)) < 0.05)
+      ? String(Math.round(x)) : Number(x).toFixed(1);
+  }
+
+  /** 四大核心输入：仅手填其中一个时，其余空框高亮并提示常用范围 */
+  const CORE_RANGE_FIELDS = [
+    { id:'pQb', hintId:'qbRangeHint', range:'100–200 ml/min', soft:'常用 100–200' },
+    { id:'doseQpre', hintId:'qpreRangeHint', range:'500–1500 ml/h', soft:'常用 500–1500；与后置换合计达剂量目标' },
+    { id:'doseQpost', hintId:'qpostRangeHint', range:'500–1500 ml/h（SCUF 通常为 0）', soft:'常用 500–1500；SCUF 时通常为 0' },
+    { id:'doseMachineUF', hintId:'doseMachineUFRangeHint', range:'50–500 ml/h', soft:'常用 50–500（净超滤 + 额外入量）' }
+  ];
+
+  function isCoreFieldFilled(id){
+    const el = document.getElementById(id);
+    if(!el) return false;
+    const raw = String(el.value).trim();
+    if(raw === '') return false;
+    return !isNaN(parseFloat(raw));
+  }
+
+  /** 机设超滤自动回填不算「用户已填」，避免挡住「仅填一个」提示 */
+  function isCoreUserFilled(id){
+    if(id === 'doseMachineUF' && ufSyncMode !== 'machine') return false;
+    return isCoreFieldFilled(id);
+  }
+
+  function updateCoreRangeHints(){
+    const mode = document.getElementById('doseMode').value;
+    const userFilled = CORE_RANGE_FIELDS.filter(f => isCoreUserFilled(f.id));
+    const onlyOne = userFilled.length === 1;
+
+    CORE_RANGE_FIELDS.forEach(f => {
+      const input = document.getElementById(f.id);
+      const hint = document.getElementById(f.hintId);
+      if(!input || !hint) return;
+
+      const hasValue = isCoreFieldFilled(f.id);
+      const autoMachine = f.id === 'doseMachineUF' && ufSyncMode !== 'machine' && hasValue;
+      const scufSkip = mode === 'SCUF' && (f.id === 'doseQpre' || f.id === 'doseQpost');
+
+      if(scufSkip){
+        hint.textContent = 'SCUF 模式：本项不计入废液/稀释因子（可填 0）';
+        hint.classList.add('hint-prompt');
+        input.classList.remove('need-input');
+        return;
+      }
+
+      if(autoMachine){
+        hint.textContent = f.soft;
+        hint.classList.remove('hint-prompt');
+        input.classList.remove('need-input');
+        return;
+      }
+
+      if(!hasValue){
+        hint.textContent = '请填写，输入范围：' + f.range;
+        hint.classList.add('hint-prompt');
+        input.classList.toggle('need-input', onlyOne);
+      } else {
+        hint.textContent = f.soft;
+        hint.classList.remove('hint-prompt');
+        input.classList.remove('need-input');
+      }
+    });
+  }
+
+  /** 共用参数合理性检查；返回 false 时仍可算但须警示 */
+  function validateVitals(W, Qb, Hct, hours){
+    const issues = [];
+    const weightBad = !(W > 0 && W <= 300);
+    const qbBad = !(Qb >= 50 && Qb <= 400);
+    const hctBad = !(Hct >= 10 && Hct <= 60);
+    const hoursBad = !(hours >= 1 && hours <= 168);
+    markOutOfRange('pWeight', weightBad || !(W > 0));
+    markOutOfRange('pQb', qbBad && Qb !== 0);
+    markOutOfRange('pHct', hctBad);
+    markOutOfRange('pHours', hoursBad);
+    if(!(W > 0)) issues.push('体重须 &gt; 0 kg（禁止用占位体重计算）');
+    else if(W > 300) issues.push('体重超出合理范围（&gt;300 kg），请核对');
+    if(Qb > 0 && (Qb < 50 || Qb > 400)) issues.push('血流速度常见范围约 50–400 ml/min，请核对机器设置');
+    if(Hct < 10 || Hct > 60) issues.push('Hct 常见范围约 10–60%，请核对');
+    if(hours < 1 || hours > 168) issues.push('计划时长建议 1–168 h');
+    setAlert('vitalsAlert', 'bad', issues.length ? ('<b>参数检查：</b>' + issues.join('；')) : '');
+    return W > 0;
+  }
+
+  /** 置换液 B 液（5% NaHCO₃）折合速率 ml/h */
+  function calcFluidBRate(mode, Qpre, Qpost){
+    const key = document.getElementById('fluidProduct').value;
+    const fluid = FLUID_CATALOG[key] || FLUID_CATALOG.qs_nophos;
+    const fluidRate = (mode === 'SCUF') ? 0 : (Qpre + Qpost);
+    const bPerBag = getFluidBPerBag(fluid);
+    if(bPerBag <= 0 || fluidRate <= 0 || !fluid.bagMl) return 0;
+    // 连续口径：B 液占比 × 当前置换/透析液速率（与模块四「折合速率」一致）
+    return fluidRate * (bPerBag / fluid.bagMl);
+  }
+
+  /** 预估额外入量（供机设↔净超滤换算；含置换液 B 液） */
+  function peekExtraSum(W, Qb, mode, Qpre, Qpost){
+    const citrateRate = state.anticoag === 'rca' ? Qb * 1.3 : 0;
+    const BE = Math.abs(num('beValue'));
+    const bicarbMl = (0.5 * W * BE) / 0.6;
+    const bicarbMaintRate = (bicarbMl - bicarbMl / 2) / 6;
+    let bicarbRate;
+    if(document.getElementById('bicarbAutoSync').checked && !bicarbManuallyEdited){
+      bicarbRate = bicarbMaintRate;
+    } else {
+      bicarbRate = num('ufBicarbRate');
+    }
+    const calciumRate = num('ufCalciumRate');
+    const otherRate = num('ufOtherRate');
+    const fluidBRate = calcFluidBRate(mode, Qpre, Qpost);
+    return {
+      citrateRate,
+      bicarbRate,
+      fluidBRate,
+      calciumRate,
+      otherRate,
+      total: citrateRate + bicarbRate + fluidBRate + calciumRate + otherRate
+    };
+  }
+
+  const FLUID_CATALOG = {
+    qs_phos: {
+      name: '青山利康 磷/碳酸氢钠血滤置换液 (4K-1.25Ca)',
+      bagMl: 4000, needsB: false, k: 4, ca: 1.25, phos: 0.2, hco3: 32,
+      buffer: '碳酸氢盐（已含 HCO₃⁻ 32）',
+      note: '成品全成分液，通常无需外加 B 液。',
+      mixA: '成品袋装，即取即用（含磷）。',
+      mixB: '无需外加 B 液。'
+    },
+    qs_nophos: {
+      name: '青山利康 碳酸氢钠血滤置换液 (2K-1.5Ca)',
+      bagMl: 4000, needsB: false, k: 2, ca: 1.5, phos: 0, hco3: 32,
+      buffer: '碳酸氢盐（已含 HCO₃⁻ 32）',
+      note: '无磷成品液，适配常规短期 CRRT。',
+      mixA: '成品袋装，即取即用（无磷）。',
+      mixB: '无需外加 B 液。'
+    },
+    qs_base: {
+      name: '青山利康 血液滤过置换基础液 (A 液)',
+      bagMl: 4000, needsB: true, k: null, ca: 1.6, phos: 0, hco3: 35,
+      buffer: 'A 液 + B 液现混',
+      note: '必须现混 5% NaHCO₃（B 液）；打开弱焊前确认 A/B 均完好。基础液本身不含钾，需按血钾外加 KCl。',
+      mixA: '基础液 A 袋 4000 ml（Na⁺ 约 113，Ca²⁺ 1.6，Mg²⁺ 1.0；无 K⁺）。',
+      mixB: '标准：5% NaHCO₃ 250 ml / 袋；混合后 HCO₃⁻ 约 35 mmol/L。'
+    },
+    phoxillum: {
+      name: 'Phoxillum（Baxter/Vantive）',
+      bagMl: 5000, needsB: false, k: 2, kOptions: [0, 2], ca: 1.5, phos: 0.2, hco3: 32,
+      buffer: '碳酸氢盐（已含）',
+      note: '含磷国际成品液；钾规格分 0K / 2K，请与包装一致。',
+      mixA: '成品袋装。', mixB: '无需外加 B 液。'
+    },
+    multibic: {
+      name: 'multiBic / multiPlus（Fresenius）',
+      bagMl: 5000, needsB: false, k: 2, kOptions: [0, 2, 3, 4], ca: 1.5, phos: 0, hco3: 32,
+      buffer: '碳酸氢盐（分腔成品）',
+      note: '多浓度可选；分腔设计，用前激活混合。',
+      mixA: '成品双腔袋，用前混合。', mixB: '无需外加独立 B 液袋。'
+    },
+    prismasol: {
+      name: 'Prismasol 系列（Baxter/金宝）',
+      bagMl: 5000, needsB: false, k: 2, kOptions: [0, 2, 4], ca: 1.75, phos: 0, hco3: null,
+      buffer: '乳酸盐约 40 mmol/L',
+      note: '肝功能不全/休克禁用乳酸盐缓冲液。',
+      mixA: '成品袋装（乳酸盐）。', mixB: '无需外加 B 液。'
+    },
+    cica: {
+      name: '无钙置换液（Ci-Ca 专用）',
+      bagMl: 5000, needsB: false, k: 2, ca: 0, phos: 0, hco3: 32,
+      buffer: '碳酸氢盐（无钙）',
+      note: 'RCA 必须使用无钙液；钙经独立通道补充。',
+      mixA: '无钙成品液。', mixB: '无需外加 B 液。'
+    },
+    hengrui: {
+      name: '枸橼酸钠血滤置换液（恒瑞）',
+      bagMl: 4000, needsB: false, k: null, ca: 0, phos: 0, hco3: null,
+      buffer: '枸橼酸（抗凝+置换）',
+      note: '兼具抗凝与置换；按说明书与机型适配使用。钾含量以说明书为准，未标注时按无钾处理并监测血钾。',
+      mixA: '成品枸橼酸置换液。', mixB: '无需外加碳酸氢钠 B 液（碱基来自枸橼酸代谢）。'
+    },
+    port: {
+      name: '改良 Port 配方（现配）',
+      bagMl: 4250, needsB: true, k: null, ca: 1.4, phos: 0, hco3: 34.9,
+      buffer: 'A 液 + 5% NaHCO₃ B 液',
+      note: '无成品液条件时的经典配方；A/B 分装，临用混合。配方本身不含钾，需按血钾外加 KCl。',
+      mixA: '0.9% NaCl 3000 ml + 5% GS 170 ml + 注射用水 820 ml + 10% CaCl₂ 6.4 ml + 50% MgSO₄ 1.6 ml（无 K⁺）。',
+      mixB: '5% NaHCO₃ 250 ml / 批；终浓度约 Na⁺ 143、Ca²⁺ 1.4、HCO₃⁻ 34.9 mmol/L。'
+    }
+  };
+
+  // 10% KCl ≈ 1.34 mmol/ml；15% KCl ≈ 2.01 mmol/ml
+  const KCL10_MMOL_PER_ML = 1.34;
+  const KCL15_MMOL_PER_ML = 2.01;
+
+  function syncFluidKSpecOptions(fluid){
+    const wrap = document.getElementById('fluidKSpecWrap');
+    const sel = document.getElementById('fluidKSpec');
+    if(!fluid.kOptions || !fluid.kOptions.length){
+      wrap.style.display = 'none';
+      return;
+    }
+    wrap.style.display = 'block';
+    const prev = sel.value;
+    sel.innerHTML = fluid.kOptions.map(v =>
+      `<option value="${v}">${v === 0 ? '0（无钾规格）' : v}</option>`
+    ).join('');
+    if(prev !== '' && fluid.kOptions.includes(parseFloat(prev))) sel.value = prev;
+    else if(fluid.k != null && fluid.kOptions.includes(fluid.k)) sel.value = String(fluid.k);
+    else sel.value = String(fluid.kOptions[0]);
+  }
+
+  function getFluidKValue(fluid){
+    if(fluid.kOptions && fluid.kOptions.length){
+      const v = parseFloat(document.getElementById('fluidKSpec').value);
+      return isNaN(v) ? null : v;
+    }
+    return (fluid.k === undefined) ? null : fluid.k;
+  }
+
+  function onFluidProductChange(){
+    const key = document.getElementById('fluidProduct').value;
+    const f = FLUID_CATALOG[key];
+    const bSel = document.getElementById('fluidBOption');
+    if(f.needsB){
+      bSel.value = '250';
+      bSel.disabled = false;
+    } else {
+      bSel.value = '0';
+      bSel.disabled = false;
+    }
+    document.getElementById('fluidBCustomWrap').style.display = 'none';
+    syncFluidKSpecOptions(f);
+    if(ufSyncMode === 'machine') ufSyncMode = 'net';
+    recalcAll();
+  }
+
+  function getFluidBPerBag(f){
+    const opt = document.getElementById('fluidBOption').value;
+    if(opt === 'custom') return Math.max(0, num('fluidBCustom'));
+    return parseFloat(opt) || 0;
+  }
+
+  function num(id){ const v = parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
+  /** 速率展示：接近整数则取整，否则保留 1 位，避免「68×24≠1620」类四舍五入错觉 */
+  function fmtRate(x){
+    if(!isFinite(x)) return '–';
+    return (Math.abs(x - Math.round(x)) < 0.05) ? String(Math.round(x)) : x.toFixed(1);
+  }
+  function anticoagLabel(key){
+    return { rca:'局部枸橼酸抗凝 (RCA)', heparin:'普通肝素', lmwh:'低分子肝素',
+      argatroban:'阿加曲班', nafamostat:'萘莫司他', none:'无抗凝' }[key];
+  }
+
+  function recalcAll(){
+    const Wraw = num('pWeight');
+    const Qb = num('pQb');
+    const Hct = num('pHct');
+    const hoursRaw = num('pHours');
+    const vitalsOk = validateVitals(Wraw, Qb, Hct, hoursRaw);
+    // 体重无效时拒绝用占位 1kg 演算，避免给出危险结果
+    const W = vitalsOk ? Wraw : NaN;
+    const hours = (hoursRaw >= 1) ? hoursRaw : NaN;
+    const liverAbnormal = document.getElementById('pLiver').value === 'abnormal';
+
+    // ===== Module 1: Dose =====
+    // 超滤三联：机设超滤(ml/h) = 净超滤 UFNET(ml/h) + 额外入量（含置换液 B 液）
+    const Qpre = num('doseQpre');
+    const Qpost = num('doseQpost');
+    const mode = document.getElementById('doseMode').value;
+    // SCUF：前/后置换不进入废液，也不参与稀释因子与 FF（避免残留数值误压交付剂量）
+    const QpreEff = (mode === 'SCUF') ? 0 : Qpre;
+    const QpostEff = (mode === 'SCUF') ? 0 : Qpost;
+
+    let modeAlert = '';
+    if(mode === 'SCUF' && (Qpre > 0 || Qpost > 0)){
+      modeAlert = '<b>SCUF 提示：</b>已忽略前/后置换速率计入废液与稀释因子；若机器仍有置换/透析液，请改选对应模式。';
+    } else if(mode === 'CVVHD' && Qpre > 0){
+      modeAlert = '<b>CVVHD 提示：</b>纯透析通常前置换为 0；当前前置换 &gt; 0，更接近 CVVHDF 情形，请与机器设置核对。';
+    } else if(mode === 'CVVH' && Qpre === 0 && Qpost === 0){
+      modeAlert = '<b>CVVH 提示：</b>前/后置换均为 0，废液将几乎仅含净超滤，剂量可能远低于 KDIGO 目标。';
+    }
+    setAlert('doseModeAlert', 'warn', modeAlert);
+
+    if(!vitalsOk || !isFinite(W) || !isFinite(hours)){
+      document.getElementById('doseBadges').innerHTML = '<span class="flag bad">请先修正体重与计划时长后再解读计算结果</span>';
+      updateCoreRangeHints();
+      // 仍继续演算展示中间量，但用 W=NaN 时下游会显示异常——改为临时跳过危险路径用安全哨兵
+    }
+    const Wcalc = isFinite(W) && W > 0 ? W : 1;
+    const hoursCalc = isFinite(hours) && hours >= 1 ? hours : 24;
+    const paramsInvalid = !(isFinite(W) && W > 0) || !(isFinite(hours) && hours >= 1);
+
+    const extrasPeek = peekExtraSum(Wcalc, Qb, mode, Qpre, Qpost);
+    let ufTarget = num('ufTarget');
+    let UFNET = num('doseUFNET');
+    let machineUFSet = num('doseMachineUF');
+
+    if(ufSyncMode === 'machine'){
+      machineUFSet = num('doseMachineUF');
+      UFNET = Math.max(0, machineUFSet - extrasPeek.total);
+      ufTarget = UFNET / Wcalc;
+      setRateInput('doseUFNET', UFNET);
+      document.getElementById('ufTarget').value = ufTarget.toFixed(2);
+      document.getElementById('doseMachineUFTag').textContent = '手输 · 反推净超滤';
+      document.getElementById('doseUFNETSyncTag').textContent = '← 由机设反推';
+    } else if(ufSyncMode === 'net'){
+      UFNET = num('doseUFNET');
+      ufTarget = UFNET / Wcalc;
+      machineUFSet = UFNET + extrasPeek.total;
+      document.getElementById('ufTarget').value = ufTarget.toFixed(2);
+      setRateInput('doseMachineUF', machineUFSet);
+      document.getElementById('doseMachineUFTag').textContent = '自动 · 已含额外入量';
+      document.getElementById('doseUFNETSyncTag').textContent = '手输净超滤';
+    } else {
+      // target：净超滤由目标×体重，机设自动含额外入量
+      ufTarget = num('ufTarget');
+      UFNET = ufTarget * Wcalc;
+      machineUFSet = UFNET + extrasPeek.total;
+      setRateInput('doseUFNET', UFNET);
+      setRateInput('doseMachineUF', machineUFSet);
+      document.getElementById('doseMachineUFTag').textContent = '自动 · 已含额外入量';
+      document.getElementById('doseUFNETSyncTag').textContent = '← 模块二同步';
+    }
+
+    const ufHint = document.getElementById('doseUFNETHint');
+    if(ufHint){
+      const lo = (1.0 * Wcalc).toFixed(0);
+      const hi = (2.0 * Wcalc).toFixed(0);
+      ufHint.textContent = `患者净脱水参考 1.0–2.0 ml/kg/h（约 ${lo}–${hi} ml/h）；现 ${fmtRate(UFNET)} ml/h ≈ ${ufTarget.toFixed(2)} ml/kg/h`;
+    }
+    const mHint = document.getElementById('doseMachineUFHint');
+    if(mHint){
+      mHint.textContent = `机设 = 净超滤 ${fmtRate(UFNET)} + 额外入量 ${fmtRate(extrasPeek.total)} = ${fmtRate(machineUFSet)} ml/h`
+        + (machineUFSet + 1e-9 < extrasPeek.total ? '；机设低于额外入量，净超滤已置 0' : '');
+    }
+    document.getElementById('doseExtraSumView').textContent = fmtRate(extrasPeek.total);
+    document.getElementById('doseExtraBreakHint').textContent =
+      `枸橼酸 ${fmtRate(extrasPeek.citrateRate)} + 外源补碱 ${fmtRate(extrasPeek.bicarbRate)} + 置换液B液 ${fmtRate(extrasPeek.fluidBRate)} + 钙剂 ${fmtRate(extrasPeek.calciumRate)} + 其他 ${fmtRate(extrasPeek.otherRate)}`
+      + (extrasPeek.total === 0 ? '（当前为 0）' : '');
+    const ufTargetHint = document.getElementById('ufTargetHint');
+    if(ufTargetHint){
+      ufTargetHint.textContent = `折合 ${fmtRate(UFNET)} ml/h；机设约 ${fmtRate(machineUFSet)} ml/h`;
+    }
+
+    const Qp = Qb * (1 - Hct/100) * 60; // ml/h
+    const DF = Qp / ((Qp + QpreEff) || 1);
+    let effluent = (mode==='SCUF') ? UFNET : (QpreEff + QpostEff + UFNET);
+    let doseKgH = effluent / Wcalc;
+    let deliveredDose = doseKgH * DF;
+    let FF = (effluent / ((Qp + QpreEff) || 1)) * 100;
+
+    document.getElementById('rQp').innerHTML = Qp.toFixed(0) + '<span class="u">ml/h</span>';
+    document.getElementById('rDF').textContent = DF.toFixed(2);
+    document.getElementById('rEffluent').innerHTML = effluent.toFixed(0) + '<span class="u">ml/h</span>';
+    document.getElementById('rDose').innerHTML = doseKgH.toFixed(1) + '<span class="u">ml/kg/h</span>';
+    document.getElementById('rDeliveredDose').innerHTML = deliveredDose.toFixed(1) + '<span class="u">ml/kg/h</span>';
+    document.getElementById('rFF').textContent = FF.toFixed(1) + '%';
+
+    let flags = [];
+    if(paramsInvalid){
+      flags.push({ sev:2, html:'<span class="flag bad">体重无效：结果仅供排查，勿用于临床决策</span>' });
+    }
+    // KDIGO：有前稀释时优先以实际交付剂量评估（SCUF 无前稀释校正）
+    const kdigoDose = QpreEff > 0 ? deliveredDose : doseKgH;
+    if(!paramsInvalid){
+      if(kdigoDose >= 20 && kdigoDose <= 25){
+        flags.push({ sev:0, html:'<span class="flag ok">剂量：KDIGO 目标已达标（按' + (QpreEff > 0 ? '实际交付' : '处方') + '剂量）</span>' });
+      } else if(kdigoDose < 20){
+        flags.push({ sev:1, html:'<span class="flag warn">剂量：低于 KDIGO 目标（20–25）</span>' });
+      } else {
+        flags.push({ sev:1, html:'<span class="flag warn">剂量：高于常规目标区间</span>' });
+      }
+      if(FF > 25) flags.push({ sev:2, html:'<span class="flag bad">滤器：FF &gt; 25%，凝血风险高</span>' });
+      else if(FF > 20) flags.push({ sev:1, html:'<span class="flag warn">滤器：FF 处于 20–25% 警戒区</span>' });
+      else flags.push({ sev:0, html:'<span class="flag ok">滤器：FF 在安全范围内</span>' });
+      if(ufTarget > 2.0){
+        flags.push({ sev:1, html:'<span class="flag warn">液体：净超滤 &gt; 2.0 ml/kg/h，高于常用推荐；请核对是否误把「机设超滤」当作净超滤</span>' });
+      }
+      if(ufSyncMode === 'machine' && machineUFSet + 1e-9 < extrasPeek.total){
+        flags.push({ sev:2, html:'<span class="flag bad">液体：机设超滤低于额外入量合计，净超滤已置 0</span>' });
+      }
+    }
+    flags.sort((a, b) => b.sev - a.sev);
+    const worst = flags.reduce((m, f) => Math.max(m, f.sev), 0);
+    if(worst >= 1){
+      flags.forEach(f => {
+        if(f.sev === 0) f.html = f.html.replace('class="flag ok"', 'class="flag ok dim"');
+      });
+    }
+    let badges = '';
+    if(worst >= 1){
+      const cls = worst >= 2 ? 'bad' : 'warn';
+      const title = worst >= 2 ? '存在需优先处理的异常项' : '存在需关注项（与绿标不冲突）';
+      badges += `<div class="badge-summary ${cls}">${title}<span>剂量 / 滤器 FF / 净超滤 分属不同指标：绿标只说明该项达标，不代表液体管理无风险。</span></div>`;
+    }
+    badges += '<div class="badge-flags">' + flags.map(f => f.html).join('') + '</div>';
+    document.getElementById('doseBadges').innerHTML = badges;
+
+    document.getElementById('abxMode').textContent = mode;
+    document.getElementById('abxDose').textContent = doseKgH.toFixed(1) + ' ml/kg/h';
+
+    const mic = num('abxMic');
+    const residual = document.getElementById('abxResidualRenal').value;
+    let meroText = mic >= 8
+      ? `目标 MIC = ${mic} mg/L（较高）：建议美罗培南 2g q8h，或采用 3–6g/日持续输注以提高达标率。`
+      : `目标 MIC = ${mic} mg/L：常规给药方案（如 1g q8h）通常可覆盖，具体仍需结合当前 CRRT 剂量与感染部位判断。`;
+    if(residual==='partial') meroText += ' 患者存在部分残余肾功能，药物总清除率增加，必要时可考虑上调剂量或缩短间隔。';
+    document.getElementById('abxMeroRec').textContent = meroText;
+
+    // ===== Module 3: Anticoagulation dose calcs =====
+    const rcaRate = Qb*1.3;
+    document.getElementById('rcaRate').textContent = rcaRate.toFixed(0) + ' ml/h';
+    document.getElementById('hepLoad').textContent = (20*Wcalc).toFixed(0) + ' U';
+    document.getElementById('hepMaint').textContent = (10*Wcalc).toFixed(0) + ' U/h';
+    document.getElementById('lmwhLoad').textContent = (70*Wcalc).toFixed(0) + ' U';
+    document.getElementById('lmwhMaint').textContent = (35*Wcalc).toFixed(0) + ' U';
+    document.getElementById('argRate').textContent = (1.5*Wcalc).toFixed(1) + ' μg/min';
+    const nmRisk = document.getElementById('nmBleedRisk').value;
+    const nmRanges = { low:[0.3,0.5], mid:[0.2,0.3], high:[0.1,0.2] };
+    const [nmLo, nmHi] = nmRanges[nmRisk];
+    document.getElementById('nmRate').textContent = (nmLo*Wcalc).toFixed(0) + '–' + (nmHi*Wcalc).toFixed(0) + ' mg/h';
+    const plt = num('dtPlt');
+    document.getElementById('nmPltWarn').innerHTML = (plt < 30)
+      ? '<span class="flag bad">PLT &lt; 30×10⁹/L，属禁忌，不建议使用萘莫司他</span>' : '';
+
+    // ===== Module 3: Decision tree =====
+    const hit = document.getElementById('dtHit').value === 'yes';
+    const bleed = document.getElementById('dtBleed').value;
+    const pltLow = num('dtPlt') < 30;
+    let rec, reason, applyKeys;
+    if(hit){
+      if(liverAbnormal){ rec='萘莫司他'; reason='HIT 且合并肝衰竭/严重休克，枸橼酸禁忌，阿加曲班经肝代谢需谨慎。'; applyKeys=['nafamostat']; }
+      else { rec='阿加曲班 或 萘莫司他'; reason='HIT 患者禁用肝素/低分子肝素；阿加曲班为经典首选，高出血风险时可选萘莫司他。'; applyKeys=['argatroban','nafamostat']; }
+    } else if(bleed==='high'){
+      rec='萘莫司他 或 无抗凝'; reason='高出血风险时优先选择半衰期短、以体外抗凝为主的方案。'; applyKeys=['nafamostat','none'];
+    } else if(bleed==='mid'){
+      if(liverAbnormal){ rec='萘莫司他'; reason='中等出血风险且肝功能异常，枸橼酸代谢受限。'; applyKeys=['nafamostat']; }
+      else { rec='萘莫司他 或 局部枸橼酸抗凝 (RCA)'; reason='中等出血风险，若无禁忌可考虑 RCA，或选择萘莫司他。'; applyKeys=['nafamostat','rca']; }
+    } else {
+      if(liverAbnormal){ rec='普通肝素 或 低分子肝素'; reason='肝衰竭/严重休克为 RCA 禁忌，且无 HIT，可选常规肝素类。'; applyKeys=['heparin','lmwh']; }
+      else { rec='局部枸橼酸抗凝 (RCA)'; reason='无 HIT、无肝衰竭/休克、低出血风险，指南推荐首选方案。'; applyKeys=['rca']; }
+    }
+    if(pltLow && applyKeys.includes('nafamostat')){
+      applyKeys = applyKeys.filter(k=>k!=='nafamostat');
+      reason += '（PLT < 30×10⁹/L，萘莫司他为禁忌，已从推荐中剔除）';
+      if(applyKeys.length===0){ applyKeys=['none']; rec='无抗凝'; }
+      else { rec = applyKeys.map(anticoagLabel).join(' 或 '); }
+    }
+    lastApplyKeys = applyKeys;
+    document.getElementById('dtRec').textContent = rec;
+    document.getElementById('dtReason').textContent = reason;
+    document.getElementById('dtResultBox').classList.toggle('ok-tone', applyKeys.length===1 && applyKeys[0]==='rca');
+    document.getElementById('dtApply').innerHTML = applyKeys.map(k=>
+      `<button type="button" onclick="setAnticoag('${k}')">采用：${anticoagLabel(k)}</button>`).join('');
+
+    // 当前选用方案与决策树 / 禁忌冲突
+    let acConflict = '';
+    if(state.anticoag === 'rca' && liverAbnormal){
+      acConflict = '<b>禁忌冲突：</b>当前为 RCA，但肝衰竭/严重休克为枸橼酸代谢禁忌，请改选推荐方案。';
+    } else if(state.anticoag === 'nafamostat' && pltLow){
+      acConflict = '<b>禁忌冲突：</b>PLT &lt; 30×10⁹/L，萘莫司他属禁忌。';
+    } else if(state.anticoag === 'heparin' || state.anticoag === 'lmwh'){
+      if(hit) acConflict = '<b>禁忌冲突：</b>HIT 患者禁用肝素类抗凝。';
+    }
+    if(!acConflict && !applyKeys.includes(state.anticoag)){
+      acConflict = '<b>方案不一致：</b>当前选用「' + anticoagLabel(state.anticoag) + '」不在决策树推荐（' + applyKeys.map(anticoagLabel).join(' / ') + '）中，请确认或点击上方「采用」切换。初始剂量须按 iCa / APTT / ACT 动态调整。';
+    } else if(!acConflict && applyKeys.includes(state.anticoag)){
+      // 无冲突时清空
+    }
+    setAlert('anticoagConflictAlert', acConflict.includes('禁忌') ? 'bad' : 'warn', acConflict);
+
+    // ===== Module 5: Bicarbonate =====
+    // 与功能规划 v1.1 对齐：补碱量(mmol) = |BE| × 0.5 × 体重
+    const BE = Math.abs(num('beValue'));
+    const bicarbMmol = 0.5 * Wcalc * BE;
+    const bicarbMl = bicarbMmol / 0.6; // 5% NaHCO3 ≈ 0.6 mmol/ml
+    const bicarbFirstLo = bicarbMl/3, bicarbFirstHi = bicarbMl/2;
+    const bicarbMaintRate = (bicarbMl - bicarbFirstHi) / 6; // remaining infused over ~6h, estimate
+    document.getElementById('rBicarbMmol').innerHTML = bicarbMmol.toFixed(0) + '<span class="u">mmol</span>';
+    document.getElementById('rBicarbMl').innerHTML = bicarbMl.toFixed(0) + '<span class="u">ml</span>';
+    document.getElementById('rBicarbFirst').innerHTML = bicarbFirstLo.toFixed(0) + '–' + bicarbFirstHi.toFixed(0) + '<span class="u">ml</span>';
+    document.getElementById('rBicarbMaintRate').innerHTML = bicarbMaintRate.toFixed(0) + '<span class="u">ml/h</span>';
+
+    const citrateOffsetText = document.getElementById('citrateOffsetText');
+    if(state.anticoag === 'rca'){
+      const equivBicarbMlH = rcaRate * 0.7; // 10ml citrate ≈ 7ml 5% bicarb
+      citrateOffsetText.innerHTML = ` 当前枸橼酸速率 ${rcaRate.toFixed(0)} ml/h，代谢等效约 ${equivBicarbMlH.toFixed(0)} ml/h 的 5% 碳酸氢钠，外源性碳酸氢钠应相应减量。`;
+    } else {
+      citrateOffsetText.textContent = ' 当前未使用枸橼酸抗凝，无需碱基等效调整。';
+    }
+
+    // ===== Module 2: UF & fluid =====
+    document.getElementById('ufCitrateTag').textContent = state.anticoag==='rca' ? '来自模块三' : '未使用RCA';
+    const citrateRate = state.anticoag==='rca' ? rcaRate : 0;
+    document.getElementById('ufCitrateRate').value = citrateRate.toFixed(0);
+
+    const autoSync = document.getElementById('bicarbAutoSync').checked;
+    const bicarbField = document.getElementById('ufBicarbRate');
+    if(autoSync && !bicarbManuallyEdited){
+      bicarbField.value = bicarbMaintRate.toFixed(0);
+      bicarbField.readOnly = true;
+      document.getElementById('ufBicarbTag').textContent = '自动 · 模块五';
+    } else {
+      bicarbField.readOnly = false;
+      document.getElementById('ufBicarbTag').textContent = '手动输入';
+    }
+    const bicarbRateUsed = num('ufBicarbRate');
+    const calciumRate = num('ufCalciumRate');
+    const otherRate = num('ufOtherRate');
+    const fluidBRate = calcFluidBRate(mode, Qpre, Qpost);
+
+    // RCA / 含碱成品液时，自动同步外源补碱可能叠加偏高
+    let bicarbAlert = '';
+    if(autoSync && state.anticoag === 'rca' && bicarbRateUsed > 0){
+      bicarbAlert = '<b>补碱叠加提示：</b>RCA 代谢已产生碱基（见下方换算）。含 HCO₃⁻ 成品液时多数无需额外外源补碱；当前自动同步仍计入机设超滤，请结合血气决定是否关闭自动同步或手动改为 0。';
+    }
+    setAlert('bicarbSyncAlert', 'warn', bicarbAlert);
+
+    const extraSum = citrateRate + bicarbRateUsed + fluidBRate + calciumRate + otherRate;
+    let patientNetRate = UFNET;
+    let machineUF = patientNetRate + extraSum;
+    let totalUF = machineUF * hoursCalc;
+    let patientNetUF = patientNetRate * hoursCalc;
+
+    // 非手输机设时，用正式额外入量刷新机设显示；手输机设时按正式额外入量重算净超滤与剂量
+    if(ufSyncMode !== 'machine'){
+      setRateInput('doseMachineUF', machineUF);
+      machineUFSet = machineUF;
+    } else {
+      const correctedNet = Math.max(0, machineUFSet - extraSum);
+      UFNET = correctedNet;
+      ufTarget = UFNET / Wcalc;
+      setRateInput('doseUFNET', UFNET);
+      document.getElementById('ufTarget').value = ufTarget.toFixed(2);
+      // 剂量废液含净超滤，需按校正后的 UFNET 重算展示
+      effluent = (mode==='SCUF') ? UFNET : (QpreEff + QpostEff + UFNET);
+      doseKgH = effluent / Wcalc;
+      deliveredDose = doseKgH * DF;
+      FF = (effluent / ((Qp + QpreEff) || 1)) * 100;
+      document.getElementById('rEffluent').innerHTML = effluent.toFixed(0) + '<span class="u">ml/h</span>';
+      document.getElementById('rDose').innerHTML = doseKgH.toFixed(1) + '<span class="u">ml/kg/h</span>';
+      document.getElementById('rDeliveredDose').innerHTML = deliveredDose.toFixed(1) + '<span class="u">ml/kg/h</span>';
+      document.getElementById('rFF').textContent = FF.toFixed(1) + '%';
+      document.getElementById('abxDose').textContent = doseKgH.toFixed(1) + ' ml/kg/h';
+      document.getElementById('doseExtraSumView').textContent = fmtRate(extraSum);
+      document.getElementById('doseExtraBreakHint').textContent =
+        `枸橼酸 ${fmtRate(citrateRate)} + 外源补碱 ${fmtRate(bicarbRateUsed)} + 置换液B液 ${fmtRate(fluidBRate)} + 钙剂 ${fmtRate(calciumRate)} + 其他 ${fmtRate(otherRate)}`
+        + (extraSum === 0 ? '（当前为 0）' : '');
+      document.getElementById('doseMachineUFHint').textContent =
+        `机设 = 净超滤 ${fmtRate(UFNET)} + 额外入量 ${fmtRate(extraSum)} = ${fmtRate(machineUFSet)} ml/h`;
+      // 后续汇总使用校正后的净超滤 / 手输机设
+      patientNetRate = UFNET;
+      machineUF = machineUFSet;
+      totalUF = machineUFSet * hoursCalc;
+      patientNetUF = UFNET * hoursCalc;
+    }
+
+    document.getElementById('rUFsum').innerHTML = fmtRate(extraSum) + '<span class="u">ml/h</span>';
+    document.getElementById('rUFmachine').innerHTML = fmtRate(machineUF) + '<span class="u">ml/h</span>';
+    document.getElementById('rUFtotal').innerHTML = totalUF.toFixed(0) + '<span class="u">ml</span>';
+    document.getElementById('rUFnetPatient').innerHTML = patientNetUF.toFixed(0) + '<span class="u">ml</span>';
+
+    // 非 machine 校正分支时也刷新模块一额外入量分项（含 B 液）
+    if(ufSyncMode !== 'machine'){
+      document.getElementById('doseExtraSumView').textContent = fmtRate(extraSum);
+      document.getElementById('doseExtraBreakHint').textContent =
+        `枸橼酸 ${fmtRate(citrateRate)} + 外源补碱 ${fmtRate(bicarbRateUsed)} + 置换液B液 ${fmtRate(fluidBRate)} + 钙剂 ${fmtRate(calciumRate)} + 其他 ${fmtRate(otherRate)}`
+        + (extraSum === 0 ? '（当前为 0）' : '');
+      document.getElementById('doseMachineUFHint').textContent =
+        `机设 = 净超滤 ${fmtRate(patientNetRate)} + 额外入量 ${fmtRate(extraSum)} = ${fmtRate(machineUF)} ml/h（已含置换液B液）`;
+    }
+
+    const phase = document.getElementById('ufPhase').value;
+    const phaseNotes = {
+      rescue:'复苏期：优先纠正休克与器官灌注，通常维持容量正平衡或零平衡，谨慎设置净超滤。',
+      optimization:'优化期：器官灌注稳定后逐步过渡，避免容量过负荷，可设定小幅净超滤。',
+      stabilization:'稳定期：以零至轻度负平衡为目标，维持内环境稳定。',
+      evacuation:'撤离期：病情稳定后主动脱水，实现净负平衡，为撤机做准备。'
+    };
+    document.getElementById('ufPhaseNote').textContent = phaseNotes[phase];
+    document.getElementById('ufContextNote').innerHTML = `参考 · 模块一处方剂量 <b>${doseKgH.toFixed(1)} ml/kg/h</b>，废液总量 <b>${effluent.toFixed(0)} ml/h</b>`;
+    document.getElementById('ufFormulaNote').innerHTML =
+      `公式 · 机设超滤 = 净超滤 + 额外入量 = <b>${fmtRate(patientNetRate)}</b> + <b>${fmtRate(extraSum)}</b> = <b>${fmtRate(machineUF)}</b> ml/h；`
+      + ` 全程机器超滤 = 机设×时长 = <b>${totalUF.toFixed(0)}</b> ml；`
+      + ` 患者净脱水 = 净超滤×时长 = <b>${patientNetUF.toFixed(0)}</b> ml。`;
+
+    // ===== Module 4: Fluid formula recommendation + product/B-liquid =====
+    document.getElementById('fluidAnticoagTag').textContent = anticoagLabel(state.anticoag);
+    document.getElementById('fluidHoursTag').textContent = hoursCalc + ' h';
+
+    const calciumFree = state.anticoag === 'rca';
+    document.getElementById('fluidCalciumRec').innerHTML = calciumFree
+      ? '<span class="chip warn">无钙置换液</span>　RCA 抗凝时必须使用，钙经独立通道补充（10% CaCl₂ / 葡萄糖酸钙）'
+      : '<span class="chip ok">含钙置换液</span>　Ca²⁺ 1.25–1.75 mmol/L，常规抗凝方式适用';
+
+    document.getElementById('fluidBufferRec').innerHTML = liverAbnormal
+      ? '<span class="chip bad">必须碳酸氢盐</span>　肝功能异常/休克时乳酸盐禁用'
+      : '<span class="chip ok">碳酸氢盐（首选）</span>　肝功能正常时乳酸盐亦可，2026 中国指南推荐碳酸氢盐';
+
+    document.getElementById('fluidPhosphateRec').innerHTML = hoursCalc > 48
+      ? '<span class="chip warn">含磷配方</span>　治疗时长 &gt; 48h，预防低磷血症'
+      : '<span class="chip ok">无磷配方</span>　短期治疗或合并高磷血症时适用';
+
+    // 首次进入时按抗凝/时长自动推荐产品（用户手动改过后不再覆盖）
+    if(!fluidAutoSuggested){
+      let suggest = 'qs_nophos';
+      if(calciumFree) suggest = 'cica';
+      else if(hoursCalc > 48) suggest = 'qs_phos';
+      document.getElementById('fluidProduct').value = suggest;
+      fluidAutoSuggested = true;
+      const sug = FLUID_CATALOG[suggest];
+      document.getElementById('fluidBOption').value = sug.needsB ? '250' : '0';
+      syncFluidKSpecOptions(sug);
+    }
+
+    const fluidKey = document.getElementById('fluidProduct').value;
+    const fluid = FLUID_CATALOG[fluidKey] || FLUID_CATALOG.qs_nophos;
+    const fluidRate = (mode === 'SCUF') ? 0 : (Qpre + Qpost);
+    const bags = fluidRate > 0 ? Math.ceil((fluidRate * hoursCalc) / fluid.bagMl) : 0;
+
+    const bOpt = document.getElementById('fluidBOption').value;
+    document.getElementById('fluidBCustomWrap').style.display = (bOpt === 'custom') ? 'block' : 'none';
+    let bPerBag = getFluidBPerBag(fluid);
+    // 成品无需 B 液时，若用户仍选了 250，按「外加」处理但给出提示；默认推荐 0
+    if(!fluid.needsB && bOpt !== 'custom' && bOpt !== '0'){
+      // 允许用户强制外加，但标注非必需
+    }
+    if(fluid.needsB && bPerBag === 0 && bOpt === '0'){
+      // 允许不配，但会警示
+    }
+
+    const bTotal = bags * bPerBag;
+    // 折合速率与机设额外入量口径一致（连续占比）
+    const bRate = calcFluidBRate(mode, Qpre, Qpost);
+
+    document.getElementById('fluidBagSpec').textContent = fluid.bagMl + ' ml / 袋（批）';
+    document.getElementById('fluidBufSpec').textContent = fluid.buffer;
+
+    // 多规格钾产品：保持选项与当前选择同步（首次自动推荐产品时也要刷新）
+    if(fluid.kOptions && fluid.kOptions.length){
+      const sel = document.getElementById('fluidKSpec');
+      if(!sel.options.length || document.getElementById('fluidKSpecWrap').style.display === 'none'){
+        syncFluidKSpecOptions(fluid);
+      } else {
+        document.getElementById('fluidKSpecWrap').style.display = 'block';
+      }
+    } else {
+      document.getElementById('fluidKSpecWrap').style.display = 'none';
+    }
+
+    const fluidK = getFluidKValue(fluid);
+    const kLabel = (fluidK === null) ? '无（需外加）'
+      : (fluidK === 0) ? '0（无钾规格）'
+      : String(fluidK);
+    document.getElementById('fluidElectroSpec').textContent =
+      'K⁺ ' + kLabel + ' · Ca²⁺ ' + fluid.ca + ' · 磷 ' + fluid.phos
+      + (fluid.hco3 != null ? ' · HCO₃⁻ ' + fluid.hco3 : '');
+    document.getElementById('fluidRateUsed').textContent = fluidRate.toFixed(0) + ' ml/h';
+    document.getElementById('fluidProductNote').textContent = fluid.note;
+    document.getElementById('fluidMixA').innerHTML = '<b>A 液 / 主液：</b>' + fluid.mixA;
+    document.getElementById('fluidMixB').innerHTML = '<b>B 液：</b>' + fluid.mixB;
+
+    // 无钾 / 0K：给出每袋补钾剂量与用法
+    const kPanel = document.getElementById('fluidKPanel');
+    const needKAdd = (fluidK === null || fluidK === 0);
+    kPanel.style.display = needKAdd ? 'block' : 'none';
+    if(needKAdd){
+      const targetK = Math.max(0, num('fluidKTarget') || 4);
+      const bagL = fluid.bagMl / 1000;
+      const mmolPerBag = targetK * bagL;
+      const ml10 = mmolPerBag / KCL10_MMOL_PER_ML;
+      const ml15 = mmolPerBag / KCL15_MMOL_PER_ML;
+      const mmolTotal = mmolPerBag * bags;
+      const kRate = fluidRate > 0 ? (targetK * fluidRate / 1000) : 0;
+      document.getElementById('rFluidKMmol').textContent = mmolPerBag.toFixed(1) + ' mmol / 袋';
+      document.getElementById('rFluidKCl10').textContent = ml10.toFixed(1) + ' ml / 袋';
+      document.getElementById('rFluidKCl15').textContent = ml15.toFixed(1) + ' ml / 袋';
+      document.getElementById('rFluidKTotal').textContent = bags > 0
+        ? (mmolTotal.toFixed(0) + ' mmol（约 ' + bags + ' 袋）')
+        : '—（请先设定置换/透析液速率与时长）';
+      document.getElementById('rFluidKRate').textContent = kRate > 0
+        ? (kRate.toFixed(1) + ' mmol/h')
+        : '—';
+      document.getElementById('fluidKMethod').innerHTML =
+        '<b>使用方法：</b>'
+        + '① 先查血钾：血钾 &gt; 6.0 mmol/L 时不应向液中加钾（宜用 0K 液）；血钾 &lt; 3.0 mmol/L 时倾向目标 4 mmol/L。'
+        + ' ② 计算：每袋需加 K⁺ (mmol) = 目标浓度 × 袋容量(L)；再 ÷1.34 得 10% KCl 毫升数（或 ÷2.01 得 15% KCl）。'
+        + ' ③ 在洁净条件下将算出的 KCl 注入置换液/基础液袋（A 液），充分混匀后再接机；勿与碳酸氢钠 B 液同通道直接混合加药。'
+        + ' ④ 治疗中每 4–6 h 复查血钾，按结果调整下一袋加钾量。以上为配制参考，须由医生确认。';
+    }
+
+    document.getElementById('rFluidNeedB').innerHTML = fluid.needsB
+      ? '<span class="chip warn">需要</span>'
+      : '<span class="chip ok">通常不需要</span>';
+    document.getElementById('rFluidBPerBag').innerHTML = bPerBag.toFixed(0) + '<span class="u">ml</span>';
+    document.getElementById('rFluidBags').textContent = bags > 0 ? (bags + ' 袋/批') : '—';
+    document.getElementById('rFluidBTotal').innerHTML = bTotal.toFixed(0) + '<span class="u">ml</span>';
+    document.getElementById('rFluidBRate').innerHTML = bRate.toFixed(0) + '<span class="u">ml/h</span>';
+    document.getElementById('rFluidHCO3').textContent = fluid.hco3 != null
+      ? (fluid.hco3 + ' mmol/L')
+      : (fluidKey === 'prismasol' ? '乳酸盐缓冲' : '—');
+
+    let bNote = '';
+    if(fluid.needsB){
+      bNote = '本产品须配置 B 液。累计用量 = 袋（批）数 × 每袋 B 液体积；袋数按（前置换+后置换/透析液）× 时长 ÷ 袋容量向上取整。';
+      if(bPerBag === 0) bNote += ' 当前选择不使用 B 液，碱基可能不足，请结合血气评估。';
+      else bNote += ` 折合 B 液速率 ${fmtRate(bRate)} ml/h 已自动计入机设超滤额外入量。`;
+    } else {
+      bNote = '成品已含碳酸氢盐或无需外加 B 液。若另选外加 B 液，须经独立通道，禁止与含钙液直接混合。';
+      if(bPerBag > 0) bNote += ` 当前外加 B 液折合 ${fmtRate(bRate)} ml/h 已计入机设超滤。`;
+    }
+    if(calciumFree && fluid.ca > 0){
+      bNote += ' 当前为 RCA，但所选产品含钙，建议改选无钙置换液（Ci-Ca）。';
+    }
+    if(liverAbnormal && fluidKey === 'prismasol'){
+      bNote += ' 肝衰竭/休克禁用乳酸盐配方，请更换碳酸氢盐产品。';
+    }
+    document.getElementById('fluidBNote').textContent = bNote;
+
+    document.getElementById('fluidWarn').innerHTML = calciumFree
+      ? '注意：RCA 须用无钙置换液；钙离子与碳酸氢根不可同通道直接混合（碳酸钙沉淀风险）。'
+      : '成品液质量恒定；需配 B 液的产品（基础液 A / Port）务必按袋现混，开启后立即使用。';
+
+    bicarbManuallyEdited = false; // reset flag each cycle so future auto-sync can re-engage after toggling on
+
+    // ===== Module 8: Summary =====
+    document.getElementById('sumMode').textContent = mode;
+    document.getElementById('sumDose').textContent = doseKgH.toFixed(1) + ' ml/kg/h';
+    document.getElementById('sumDelivered').textContent = deliveredDose.toFixed(1) + ' ml/kg/h';
+    document.getElementById('sumFF').textContent = FF.toFixed(1) + '%';
+    document.getElementById('sumDoseUFNET').textContent = fmtRate(UFNET) + ' ml/h';
+    document.getElementById('sumDoseNote').innerHTML =
+      `处方剂量 = 废液/体重（含透析·置换 + 净超滤 UFNET）。`
+      + ` <b>剂量(ml/kg/h) 与机设超滤(ml/h) 不是同一指标。</b>`
+      + ` 机设超滤 = 净超滤 + 额外入量；计入剂量的净超滤 UFNET = <b>${fmtRate(UFNET)}</b> ml/h。`;
+    document.getElementById('sumMachineUF').textContent = fmtRate(machineUFSet) + ' ml/h';
+    document.getElementById('sumUFmachine').textContent = fmtRate(machineUF) + ' ml/h';
+    document.getElementById('sumUFtotal').textContent = totalUF.toFixed(0) + ' ml';
+    document.getElementById('sumUFnet').textContent = patientNetUF.toFixed(0) + ' ml';
+    document.getElementById('sumUFformula').innerHTML =
+      `机设超滤 = 净超滤 + 额外入量 = ${fmtRate(patientNetRate)} + ${fmtRate(extraSum)} = <b>${fmtRate(machineUF)}</b> ml/h。`
+      + ` 全程预计脱水量 = 机设 × 时长 = ${fmtRate(machineUF)} × ${hoursCalc} = <b>${totalUF.toFixed(0)}</b> ml；`
+      + ` 患者净脱水 = ${fmtRate(patientNetRate)} × ${hoursCalc} = <b>${patientNetUF.toFixed(0)}</b> ml。`;
+    document.getElementById('sumAnticoag').textContent = anticoagLabel(state.anticoag);
+    const acDoseMap = {
+      rca: rcaRate.toFixed(0)+' ml/h（4%枸橼酸钠）',
+      heparin: (10*Wcalc).toFixed(0)+' U/h（维持）',
+      lmwh: (70*Wcalc).toFixed(0)+' U（首剂）',
+      argatroban: (1.5*Wcalc).toFixed(1)+' μg/min',
+      nafamostat: (nmLo*Wcalc).toFixed(0)+'–'+(nmHi*Wcalc).toFixed(0)+' mg/h',
+      none: '无需给药，密切观察滤器'
+    };
+    document.getElementById('sumAnticoagDose').textContent = acDoseMap[state.anticoag];
+    document.getElementById('sumFluidProduct').textContent = fluid.name;
+    document.getElementById('sumFluidCa').textContent = fluid.ca === 0 ? '无钙' : ('含钙 ' + fluid.ca + ' mmol/L');
+    document.getElementById('sumFluidBuf').textContent = fluid.buffer;
+    document.getElementById('sumFluidPhos').textContent = fluid.phos > 0 ? ('含磷 ' + fluid.phos) : '无磷';
+    document.getElementById('sumFluidB').textContent = fluid.needsB
+      ? ('需要 · 每袋 ' + bPerBag + ' ml 5% NaHCO₃')
+      : (bPerBag > 0 ? ('成品无需，但已外加 ' + bPerBag + ' ml/袋') : '无需外加 B 液');
+    document.getElementById('sumFluidBTotal').textContent = bTotal.toFixed(0) + ' ml（约 ' + bags + ' 袋/批）';
+    document.getElementById('sumBicarbTotal').textContent = bicarbMl.toFixed(0) + ' ml（5% NaHCO₃）';
+    document.getElementById('sumBicarbFirst').textContent = bicarbFirstLo.toFixed(0) + '–' + bicarbFirstHi.toFixed(0) + ' ml';
+
+    let warns = [];
+    if(paramsInvalid) warns.push('<span class="flag bad">体重等关键参数无效，结果勿用于临床</span>');
+    if(!(kdigoDose >= 20 && kdigoDose <= 25)) warns.push('<span class="flag warn">剂量未达 KDIGO 20–25 ml/kg/h</span>');
+    if(FF > 25) warns.push('<span class="flag bad">FF &gt; 25%，凝血风险高</span>');
+    else if(FF > 20) warns.push('<span class="flag warn">FF 处于 20–25% 警戒区</span>');
+    if(state.anticoag==='rca' && liverAbnormal) warns.push('<span class="flag bad">RCA 与肝衰竭/严重休克冲突，请复核抗凝方案</span>');
+    if(state.anticoag==='nafamostat' && plt < 30) warns.push('<span class="flag bad">PLT &lt; 30×10⁹/L，萘莫司他为禁忌</span>');
+    if(!applyKeys.includes(state.anticoag)) warns.push('<span class="flag warn">当前抗凝方案与决策树推荐不一致</span>');
+    if(calciumFree && fluid.ca > 0) warns.push('<span class="flag bad">RCA 下所选置换液含钙，请改选无钙液</span>');
+    if(liverAbnormal && fluidKey === 'prismasol') warns.push('<span class="flag bad">肝衰/休克禁用乳酸盐置换液</span>');
+    if(fluid.needsB && bPerBag === 0) warns.push('<span class="flag warn">需配 B 液的产品当前未配置 B 液</span>');
+    if(needKAdd) warns.push('<span class="flag warn">置换液无钾/0K，需按目标浓度外加 KCl</span>');
+    if(autoSync && state.anticoag==='rca' && bicarbRateUsed > 0) warns.push('<span class="flag warn">RCA 下仍自动同步外源补碱，注意碱基叠加</span>');
+    if(warns.length===0) warns.push('<span class="flag ok">当前参数未触发警示</span>');
+    document.getElementById('sumWarnings').innerHTML = warns.join('');
+
+    // 验算数据包（便于人工/Agent 复核）
+    const audit = {
+      输入: {
+        体重kg: Wcalc, 血流ml_min: Qb, Hct百分: Hct, 计划时长h: hoursCalc, 肝功能: liverAbnormal ? '异常' : '正常',
+        模式: mode, 前置换ml_h: Qpre, 后置换或透析ml_h: Qpost,
+        前置换计入: QpreEff, 后置换计入: QpostEff,
+        机设超滤ml_h: +machineUFSet.toFixed(4), 模块一UFNETml_h: UFNET,
+        目标UFNETml_kg_h: +ufTarget.toFixed(4), 患者净超滤速率ml_h: +patientNetRate.toFixed(4),
+        枸橼酸ml_h: citrateRate, 外源补碱ml_h: bicarbRateUsed, 置换液B液ml_h: +fluidBRate.toFixed(4),
+        钙剂ml_h: calciumRate, 其他ml_h: otherRate, BE: BE, 抗凝: state.anticoag,
+        置换液: fluidKey, 液钾mmol_L: fluidK, 参数有效: !paramsInvalid
+      },
+      剂量: {
+        血浆流速Qp: +Qp.toFixed(2), 稀释因子DF: +DF.toFixed(4), 废液: +effluent.toFixed(2),
+        处方剂量: +doseKgH.toFixed(4), 交付剂量: +deliveredDose.toFixed(4), FF百分: +FF.toFixed(4)
+      },
+      液体: {
+        额外入量合计: +extraSum.toFixed(4),
+        机器UF: +machineUF.toFixed(4),
+        全程预计脱水: +totalUF.toFixed(4),
+        患者净脱水: +patientNetUF.toFixed(4),
+        验算_机器UF乘时长: +(machineUF * hoursCalc).toFixed(4),
+        验算_目标乘体重乘时长: +(ufTarget * Wcalc * hoursCalc).toFixed(4)
+      },
+      抗凝剂量: {
+        RCA: +(Qb * 1.3).toFixed(2),
+        肝素首剂: +(20 * Wcalc).toFixed(2), 肝素维持: +(10 * Wcalc).toFixed(2)
+      },
+      补碱: {
+        mmol: +bicarbMmol.toFixed(4), ml5pct: +bicarbMl.toFixed(4),
+        首次区间: [+bicarbFirstLo.toFixed(2), +bicarbFirstHi.toFixed(2)],
+        维持速率: +bicarbMaintRate.toFixed(4)
+      }
+    };
+    window.__CRRT_AUDIT__ = audit;
+    updateCoreRangeHints();
+  }
+
+  function copyAuditPack(){
+    const text = JSON.stringify(window.__CRRT_AUDIT__ || {}, null, 2);
+    const done = () => {
+      const btn = document.getElementById('btnCopyAudit');
+      if(btn){ const old = btn.textContent; btn.textContent = '已复制'; setTimeout(()=>btn.textContent=old, 1500); }
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(()=>{
+        window.prompt('请手动复制以下验算数据', text); done();
+      });
+    } else {
+      window.prompt('请手动复制以下验算数据', text); done();
+    }
+  }
+
+  // 初始化：hash 深链 → 产品默认 → 全量重算
+  (function init(){
+    const key = (location.hash || '').slice(1);
+    if(key && document.getElementById('mod-'+key)) activateModule(key, false);
+    onFluidProductChange();
+  })();
+</script>
+</body>
+</html>

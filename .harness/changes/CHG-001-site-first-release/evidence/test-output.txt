@@ -1,0 +1,17 @@
+
+> personal-portfolio@0.1.0 test
+> node --experimental-strip-types --test tests/*.test.mjs
+
+鉁?鏈彂甯冧綔鍝佷笉浼氳繘鍏ュ叕寮€绛涢€夌粨鏋?(0.4334ms)
+鉁?鍏抽敭璇嶅拰骞翠唤鍙互鍚屾椂杩囨护 (0.3695ms)
+鉁?鍏抽敭璇嶅彲浠ュ尮閰嶆爣绛?(0.0761ms)
+鉁?鍏紬浣滃搧鍜屽尰鐤楀満鏅簲鐢ㄩ渶瑕佸厤璐ｅ０鏄?(0.0644ms)
+鉁?鍙湁鎺堟潈涓斿瓨鍦ㄦ枃浠舵椂鎵嶅厑璁镐笅杞?(0.0768ms)
+鈩?tests 5
+鈩?suites 0
+鈩?pass 5
+鈩?fail 0
+鈩?cancelled 0
+鈩?skipped 0
+鈩?todo 0
+鈩?duration_ms 65.0244

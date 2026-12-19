@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI 开发体系受治理变更元数据",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "tier",
+    "status",
+    "owner",
+    "riskLevel",
+    "approval",
+    "verification",
+    "evidence",
+    "rollback"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^CHG-[0-9]{3,}-[a-z0-9-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tier": {
+      "type": "string",
+      "enum": ["lightweight", "standard", "strict"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "in_progress", "ready_for_review", "accepted", "released", "rolled_back", "waived"]
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "riskLevel": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"]
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statusOwner", "statusChangedAt", "basisPath", "acceptance", "release", "waivers"],
+      "properties": {
+        "statusOwner": { "type": "string", "minLength": 1 },
+        "statusChangedAt": { "type": "string", "format": "date" },
+        "basisPath": { "type": "string", "minLength": 1 },
+        "acceptance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["approver", "approvedAt", "evidencePath"],
+          "properties": {
+            "approver": { "type": "string", "minLength": 1 },
+            "approvedAt": { "type": "string", "format": "date" },
+            "evidencePath": { "type": "string", "minLength": 1 }
+          }
+        },
+        "release": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["approver", "approvedAt", "evidencePath"],
+          "properties": {
+            "approver": { "type": ["string", "null"] },
+            "approvedAt": { "type": ["string", "null"], "format": "date" },
+            "evidencePath": { "type": ["string", "null"] }
+          }
+        },
+        "waivers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["gate", "reason", "approver", "approvedAt", "expiresAt"],
+            "properties": {
+              "gate": { "type": "string", "minLength": 1 },
+              "reason": { "type": "string", "minLength": 1 },
+              "approver": { "type": "string", "minLength": 1 },
+              "approvedAt": { "type": "string", "format": "date" },
+              "expiresAt": { "type": "string", "format": "date" }
+            }
+          }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commands"],
+      "properties": {
+        "commands": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "command", "executedAt", "exitCode", "outputPath"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "command": { "type": "string", "minLength": 1 },
+              "executedAt": { "type": "string", "format": "date" },
+              "exitCode": { "type": "integer" },
+              "outputSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+              "outputPath": { "type": "string", "pattern": "^evidence/[^\\\\]+" }
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^evidence/[^\\\\]+"
+      }
+    },
+    "security": {
+      "type": "object",
+      "description": "严格档必填（check-governance.ps1 校验）。v1.4 补：母版骨架原先缺此定义，导致严格档的 security 字段无处表达。",
+      "additionalProperties": false,
+      "required": ["sensitiveDataChecked", "permissionChecked", "evidencePath"],
+      "properties": {
+        "sensitiveDataChecked": { "type": "boolean" },
+        "permissionChecked": { "type": "boolean" },
+        "evidencePath": { "type": ["string", "null"] }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "description": "v1.4 成本账。严格档的强制性由 check-governance.ps1 按档位与 governance-config 分界判定（schema 无法表达分档，故不放进顶层 required）。token 两项可选：不同 provider 计数口径不同，强填只会逼人写假数。",
+      "additionalProperties": false,
+      "required": ["modelCalls", "wallClockMinutes", "measurementSource"],
+      "properties": {
+        "modelCalls": { "type": "integer", "minimum": 0 },
+        "wallClockMinutes": { "type": "number", "minimum": 0 },
+        "measurementSource": { "type": "string", "minLength": 1 },
+        "inputTokens": { "type": ["integer", "null"], "minimum": 0 },
+        "outputTokens": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sensitiveDataChecked", "permissionChecked", "evidencePath"],
+      "properties": {
+        "sensitiveDataChecked": { "type": "boolean" },
+        "permissionChecked": { "type": "boolean" },
+        "evidencePath": { "type": "string", "pattern": "^evidence/security/[^\\\\]+" }
+      }
+    },
+    "rollback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["planPath", "verifiedAt", "verificationEvidencePath"],
+      "properties": {
+        "planPath": { "type": "string", "const": "rollback.md" },
+        "verifiedAt": { "type": "string", "format": "date" },
+        "verificationEvidencePath": { "type": "string", "pattern": "^evidence/[^\\\\]+" }
+      }
+    }
+  }
+}
