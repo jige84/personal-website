@@ -13,9 +13,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup PowerShell
-        uses: microsoft/setup-pwsh@v2
-
       - name: Locate harness root
         id: harness
         shell: bash
