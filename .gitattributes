@@ -1,0 +1,12 @@
+# 证据哈希按入库字节计算。Windows 检出时保持 LF，避免 GitHub Actions 与本地结果不一致。
+* text=auto
+.harness/changes/**/evidence/** text eol=lf
+*.webp binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.mp4 binary
+*.ico binary
+*.woff binary
+*.woff2 binary

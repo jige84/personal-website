@@ -28,7 +28,7 @@
         "command": "npm test",
         "executedAt": "2026-12-19",
         "exitCode": 0,
-        "outputSha256": "ae7109308e5246fd43d348404e1194a925b16d31d5badc62ab1e9b81baab40ae",
+        "outputSha256": "3190e3e6b00d3b0c8a4c2d2ad8069792476364847b8d6b78c0585a7890d58362",
         "outputPath": "evidence/test-output.txt"
       },
       {
@@ -36,7 +36,7 @@
         "command": "npx astro check",
         "executedAt": "2026-12-19",
         "exitCode": 0,
-        "outputSha256": "4e3901791e81fb5021434e47610c897090965f2f14f7e93adfaac07b0a489398",
+        "outputSha256": "de507b6a5b93ba65616d4e7659e2d00bf43f1a813fbe325651e9451113565e55",
         "outputPath": "evidence/check-output.txt"
       },
       {
@@ -44,7 +44,7 @@
         "command": "npm run build",
         "executedAt": "2026-12-19",
         "exitCode": 0,
-        "outputSha256": "80bf1a6d3b7b1bc4d7626d5bec3de333ef25fe887ca061d469cbff51cf706e3c",
+        "outputSha256": "29fb3c1492765666b9fb44ac3e15ae3b4ab7e0182edae288dc4480073e373e3e",
         "outputPath": "evidence/build-output.txt"
       }
     ]
