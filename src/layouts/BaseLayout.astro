@@ -1,17 +1,23 @@
 ---
 import '../styles/global.css';
+import '../styles/home.css';
+import '../styles/pages.css';
 import { siteConfig } from '../config/site';
 import { t, switchLangPath } from '../i18n/ui';
 import type { Lang } from '../utils/works';
+
+export type SiteTheme = 'home' | 'medical' | 'aigc' | 'apps' | 'default';
 
 interface Props {
   lang: Lang;
   title: string;
   description: string;
   langSwitchHref?: string;
+  home?: boolean;
+  theme?: SiteTheme;
 }
 
-const { lang, title, description, langSwitchHref } = Astro.props;
+const { lang, title, description, langSwitchHref, home = false, theme = home ? 'home' : 'default' } = Astro.props;
 const copy = t(lang);
 const pathname = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const prefix = lang === 'en' ? '/en' : '';
@@ -21,11 +27,11 @@ const nav = [
   { href: `${prefix}/aigc/`, label: copy.aigc },
   { href: `${prefix}/apps/`, label: copy.apps },
   { href: `${prefix}/about/`, label: copy.about },
-  { href: `${prefix}/resume/`, label: copy.resume },
   { href: `${prefix}/contact/`, label: copy.contact },
 ];
 const switchHref = langSwitchHref ?? switchLangPath(pathname, lang);
-const siteName = lang === 'en' ? siteConfig.nameEn : siteConfig.name;
+const brand = lang === 'en' ? siteConfig.brandEn : siteConfig.brand;
+const isCurrent = (href: string) => pathname === href || (href !== `${prefix}/` && pathname.startsWith(href));
 ---
 <!doctype html>
 <html lang={lang === 'en' ? 'en' : 'zh-CN'}>
@@ -44,35 +50,57 @@ const siteName = lang === 'en' ? siteConfig.nameEn : siteConfig.name;
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body class="min-h-screen flex flex-col">
-    <header class="sticky top-0 z-20 border-b border-[var(--line)] bg-white/90 backdrop-blur">
-      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
-        <a href={`${prefix}/`} class="text-lg font-semibold tracking-tight">{siteName}</a>
-        <nav class="hidden items-center gap-4 text-sm text-[var(--text-soft)] md:flex">
-          {nav.map((item) => (
-            <a class="hover:text-[var(--text)]" href={item.href}>{item.label}</a>
-          ))}
-          <a class="rounded-full border border-[var(--line)] px-3 py-1 text-[var(--text)]" href={switchHref}>{copy.langSwitch}</a>
-        </nav>
-        <details class="md:hidden">
-          <summary class="cursor-pointer text-sm">{copy.menu}</summary>
-          <div class="absolute right-4 mt-3 flex w-48 flex-col gap-2 rounded-2xl border border-[var(--line)] bg-white p-4 shadow-sm">
+  <body data-theme={theme}>
+    <div class="site-shell">
+      <header class="site-header">
+        <div class="site-header__inner">
+          <a class="brand" href={`${prefix}/`} aria-label={brand}>
+            <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="13" r="8" fill="currentColor"></circle>
+              <path d="M6 27c6-5 13-5 18 0s12 5 18 0v6c-6 5-13 5-18 0S12 28 6 33z" fill="currentColor"></path>
+              <path d="M10 39c5-3.6 10-3.6 14 0s9 3.6 14 0" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"></path>
+            </svg>
+            {brand}
+          </a>
+          <nav class="site-nav" aria-label={copy.menu}>
             {nav.map((item) => (
-              <a href={item.href}>{item.label}</a>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
             ))}
-            <a href={switchHref}>{copy.langSwitch}</a>
-          </div>
-        </details>
-      </div>
-    </header>
-    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-10">
-      <slot />
-    </main>
-    <footer class="border-t border-[var(--line)] bg-[var(--bg-soft)]">
-      <div class="mx-auto max-w-6xl space-y-3 px-4 py-8 text-sm text-[var(--text-soft)]">
-        <p>{lang === 'en' ? siteConfig.disclaimerEn : siteConfig.disclaimerZh}</p>
-        <p>© {new Date().getFullYear()} {siteName}</p>
-      </div>
-    </footer>
+            <a class="lang-switch" href={switchHref}>{copy.langSwitch}</a>
+          </nav>
+          <a class="nav-cta" href={`${prefix}/medical/`}>
+            {copy.viewWorks}
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </a>
+          <details class="menu">
+            <summary>{copy.menu}</summary>
+            <div class="menu__panel">
+              {nav.map((item) => (
+                <a href={item.href}>{item.label}</a>
+              ))}
+              <a href={switchHref}>{copy.langSwitch}</a>
+            </div>
+          </details>
+        </div>
+      </header>
+      <main class:list={['site-main', home && 'site-main--home']}>
+        <slot />
+      </main>
+      <footer class="site-footer">
+        <div class="site-footer__inner">
+          <p>{lang === 'en' ? siteConfig.disclaimerEn : siteConfig.disclaimerZh}</p>
+          <p>© {new Date().getFullYear()} {brand}</p>
+        </div>
+      </footer>
+    </div>
+    <script>
+      const syncHeader = () => {
+        document.body.classList.toggle('is-scrolled', window.scrollY > 16);
+      };
+      syncHeader();
+      window.addEventListener('scroll', syncHeader, { passive: true });
+    </script>
   </body>
 </html>

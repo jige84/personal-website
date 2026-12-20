@@ -15,6 +15,54 @@
       "status": "ready_for_review",
       "owner": "Owner",
       "updatedAt": "2026-12-19"
+    },
+    {
+      "id": "CHG-003-content-admin",
+      "directory": "CHG-003-content-admin",
+      "tier": "strict",
+      "status": "in_progress",
+      "owner": "Owner",
+      "updatedAt": "2026-12-19"
+    },
+    {
+      "id": "CHG-004-bilibili-video",
+      "directory": "CHG-004-bilibili-video",
+      "tier": "strict",
+      "status": "ready_for_review",
+      "owner": "Owner",
+      "updatedAt": "2026-12-19"
+    },
+    {
+      "id": "CHG-005-visual-redesign",
+      "directory": "CHG-005-visual-redesign",
+      "tier": "strict",
+      "status": "ready_for_review",
+      "owner": "Owner",
+      "updatedAt": "2026-12-20"
+    },
+    {
+      "id": "CHG-006-four-bilibili-videos",
+      "directory": "CHG-006-four-bilibili-videos",
+      "tier": "strict",
+      "status": "ready_for_review",
+      "owner": "Owner",
+      "updatedAt": "2026-12-20"
+    },
+    {
+      "id": "CHG-007-aigc-education-videos",
+      "directory": "CHG-007-aigc-education-videos",
+      "tier": "strict",
+      "status": "ready_for_review",
+      "owner": "Owner",
+      "updatedAt": "2026-12-20"
+    },
+    {
+      "id": "CHG-008-list-sidebar-aigc-categories",
+      "directory": "CHG-008-list-sidebar-aigc-categories",
+      "tier": "strict",
+      "status": "ready_for_review",
+      "owner": "Owner",
+      "updatedAt": "2026-12-20"
     }
   ]
 }

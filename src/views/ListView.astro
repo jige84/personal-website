@@ -1,10 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import VideoShowcase from '../components/VideoShowcase.astro';
 import WorkCard from '../components/WorkCard.astro';
 import WorkFilters from '../components/WorkFilters.astro';
-import { t } from '../i18n/ui';
+import { subCategoryLabel, t } from '../i18n/ui';
+import { isHemodialysisShowcase } from '../utils/hemodialysisShowcase';
 import { loadPublishedWorks } from '../utils/loadWorks';
 import type { Lang, WorkCategory } from '../utils/works';
+import { AIGC_SUBCATEGORY_ORDER, groupWorksBySubCategory, isMedicalTextWork } from '../utils/works';
+import { MEDICAL_PAGE_SIZE } from '../utils/pagination';
 
 interface Props {
   lang: Lang;
@@ -12,13 +16,79 @@ interface Props {
 }
 const { lang, category } = Astro.props;
 const copy = t(lang);
-const works = (await loadPublishedWorks()).filter((work) => work.category === category);
+const published = (await loadPublishedWorks()).filter((work) => work.category === category);
+const listed = category === 'medical' ? published.filter(isMedicalTextWork) : published;
+const flagship = listed.find(isHemodialysisShowcase);
+const works = flagship ? [flagship, ...listed.filter((work) => work !== flagship)] : listed;
+const aigcGroups = category === 'aigc' ? groupWorksBySubCategory(works, AIGC_SUBCATEGORY_ORDER) : [];
 const heading = copy[category];
+const intro = {
+  medical: lang === 'en'
+    ? 'Full teaching texts and guideline readings. Medical articles can be read online. For the notes I prepared, write via Contact.'
+    : '教学讲义全文与指南解读。医学文章可在线阅读；如需本人整理稿，请通过联系合作来信。',
+  aigc: lang === 'en' ? 'Education videos, generated images, and production assets.' : '宣教视频、生成图像与制作资产。',
+  apps: lang === 'en' ? 'Clinical system case studies and browser-based tools.' : '自研临床系统案例与可在线使用的工具。',
+}[category];
 ---
-<BaseLayout lang={lang} title={heading} description={heading}>
-  <h1 class="mb-6 text-4xl font-semibold">{heading}</h1>
-  <WorkFilters works={works} lang={lang} showYear={category === 'medical'} />
-  <div class="grid gap-6 md:grid-cols-3">
-    {works.map((work) => <WorkCard work={work} lang={lang} />)}
+<BaseLayout lang={lang} title={heading} description={intro} theme={category}>
+  <header class="list-hero" data-reveal>
+    <p class="kicker">{copy.collections}</p>
+    <h1 class="page-title">{heading}</h1>
+    <p class="lede">{intro}</p>
+    <p class="list-hero__count" data-list-count data-count-label={copy.workCount}>{works.length} {copy.workCount}</p>
+  </header>
+  <div class="list-layout">
+    <aside class="list-sidebar" aria-label={copy.filters}>
+      <WorkFilters
+        works={works}
+        lang={lang}
+        showYear={category === 'medical'}
+        pageSize={category === 'medical' ? MEDICAL_PAGE_SIZE : 0}
+        categoryOrder={category === 'aigc' ? AIGC_SUBCATEGORY_ORDER : []}
+      />
+    </aside>
+    <div class="list-main">
+      <p class="hidden notice" data-empty>{copy.empty}</p>
+      {category === 'aigc' ? (
+        aigcGroups.map((group) => (
+          <section class="list-section" data-list-section={group.subCategory} data-reveal>
+            <div class="section__head">
+              <div>
+                <h2>{subCategoryLabel[group.subCategory]?.[lang] ?? group.subCategory}</h2>
+                {group.subCategory === 'videos' && <p class="video-showcase__hint">{copy.educationVideosHint}</p>}
+              </div>
+            </div>
+            {group.subCategory === 'videos' ? (
+              <VideoShowcase works={group.works} lang={lang} showHeading={false} />
+            ) : (
+              <div class="work-grid">
+                {group.works.map((work) => <WorkCard work={work} lang={lang} />)}
+              </div>
+            )}
+          </section>
+        ))
+      ) : (
+        <div class="work-grid">
+          {works.map((work, index) => <WorkCard work={work} lang={lang} lead={index === 0} flagship={work === flagship} />)}
+        </div>
+      )}
+      {category === 'medical' && (
+        <nav
+          class="pager hidden"
+          data-pager
+          data-page-status-template={copy.pageStatus}
+          aria-label={copy.pagination}
+        >
+          <button type="button" class="pager__btn" data-page-prev>{copy.pagePrev}</button>
+          <div class="pager__pages" data-page-list></div>
+          <p class="pager__status" data-page-status>{copy.pageStatus.replace('{page}', '1').replace('{total}', '1')}</p>
+          <button type="button" class="pager__btn" data-page-next>{copy.pageNext}</button>
+        </nav>
+      )}
+    </div>
   </div>
 </BaseLayout>
+<script>
+  import { initReveal } from '../scripts/motion';
+  initReveal();
+</script>

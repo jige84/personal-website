@@ -1,0 +1,34 @@
+---
+import { resolveAsset } from '../config/site';
+import { subCategoryLabel } from '../i18n/ui';
+import type { Lang, WorkRecord } from '../utils/works';
+import { localizedTitle } from '../utils/works';
+
+interface Props {
+  work: WorkRecord;
+  lang: Lang;
+  class?: string;
+  eager?: boolean;
+  variant?: 'default' | 'card';
+}
+
+const { work, lang, class: className = '', eager = false, variant = 'default' } = Astro.props;
+const generic = /\/images\/cover-(handout|app|aigc|video)\.svg$/.test(work.cover);
+const title = localizedTitle(work, lang);
+const sub = subCategoryLabel[work.subCategory]?.[lang] ?? work.subCategory;
+---
+{generic ? (
+  <div class:list={['type-cover', variant === 'card' && 'type-cover--card', className]} aria-hidden="true">
+    {variant === 'card' ? (
+      <span class="type-cover__year">{work.year}</span>
+    ) : (
+      <>
+        <p>{sub}</p>
+        <strong>{title}</strong>
+        <span>{work.year}</span>
+      </>
+    )}
+  </div>
+) : (
+  <img class={className} src={resolveAsset(work.cover)} alt={title} loading={eager ? 'eager' : 'lazy'} />
+)}

@@ -1,0 +1,70 @@
+---
+import { siteConfig } from '../config/site';
+import { t } from '../i18n/ui';
+import type { Lang, WorkRecord } from '../utils/works';
+import { localizedDescription, localizedTitle, workPath } from '../utils/works';
+import {
+  bilibiliWatchUrl,
+  extractBilibiliBv,
+  listPlayableVideos,
+  workPlayerSrc,
+} from '../utils/video';
+import VideoPlayer from './VideoPlayer.astro';
+
+interface Props {
+  works: WorkRecord[];
+  lang: Lang;
+  showHeading?: boolean;
+}
+
+const { works, lang, showHeading = true } = Astro.props;
+const copy = t(lang);
+const videos = listPlayableVideos(works);
+---
+{videos.length > 0 && (
+  <section class="video-showcase" data-video-showcase>
+    {showHeading && (
+      <div class="section__head">
+        <div>
+          <h2>{copy.educationVideos}</h2>
+          <p class="video-showcase__hint">{copy.educationVideosHint}</p>
+        </div>
+      </div>
+    )}
+    <div class="video-showcase__grid">
+      {videos.map((work) => {
+        const bv = extractBilibiliBv(work.bilibiliBv);
+        const playerSrc = workPlayerSrc(work, siteConfig.videoEmbedBase);
+        const watchUrl = bv ? bilibiliWatchUrl(bv) : '';
+        return (
+          <article
+            class="video-showcase__item"
+            data-reveal
+            data-work-item
+            data-title={`${work.title} ${work.titleEn} ${work.description} ${work.descriptionEn} ${work.tags.join(' ')}`}
+            data-tags={work.tags.join(',')}
+            data-year={String(work.year)}
+            data-sub={work.subCategory}
+            data-audience={work.audience}
+          >
+            <VideoPlayer work={work} lang={lang} src={playerSrc} />
+            <div class="chip-row">
+              <span class={`chip ${work.audience === 'public' ? 'chip--pub' : 'chip--pro'}`}>
+                {work.audience === 'public' ? copy.public : copy.professional}
+              </span>
+              {work.aiGenerated && <span class="chip chip--ai">{copy.aiGenerated}</span>}
+            </div>
+            <h3>{localizedTitle(work, lang)}</h3>
+            <p>{localizedDescription(work, lang)}</p>
+            <p class="chip-row">
+              <a class="text-link" href={workPath(work, lang)}>{copy.viewWork}</a>
+              {watchUrl && (
+                <a class="text-link" href={watchUrl} target="_blank" rel="noopener noreferrer">{copy.watchOnBilibili}</a>
+              )}
+            </p>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+)}

@@ -1,0 +1,71 @@
+---
+import { resolveAsset } from '../config/site';
+import type { Lang } from '../utils/works';
+
+interface Props { lang: Lang; images?: string[] }
+const { lang, images = [] } = Astro.props;
+const en = lang === 'en';
+const captions: Record<string, { zh: string; en: string }> = {
+  'dashboard.webp': { zh: '运行概览与当日透析安排', en: 'Dashboard and daily schedule' },
+  'schedule.webp': { zh: '患者排班与机位安排', en: 'Patient scheduling and station assignments' },
+  'treatment.webp': { zh: '透析工作台与治疗录入', en: 'Dialysis workspace and treatment entry' },
+  'quality.webp': { zh: '月度质控指标（演示草稿）', en: 'Monthly quality indicators (demo draft)' },
+};
+---
+{images.length > 0 && (
+  <section class="screens" aria-labelledby="dialysis-screens-heading">
+    <p class="kicker">{en ? 'Product walkthrough' : '产品实拍'}</p>
+    <h2 id="dialysis-screens-heading">{en ? 'Screenshots from the running system' : '系统实际运行截图'}</h2>
+    <p class="screens-note">
+      {en
+        ? 'Captured from the original application running locally with fictional records, not real operational or quality results. Facility branding and account details are cropped out. Select an image to open it at full size.'
+        : '截取自本地运行的原版系统，数据为虚构示例，非实际运营或质控结果。已裁掉机构标识和账号区域，点击可查看大图。'}
+    </p>
+    <div class="screens-grid">
+      {images.map((image, index) => {
+        const url = resolveAsset(image);
+        const caption = captions[image.split('/').at(-1) ?? '']?.[lang] ?? (en ? 'System screenshot' : '系统截图');
+        return (
+          <figure>
+            <a href={url} target="_blank" rel="noopener noreferrer"
+              aria-label={en ? `Open full-size screenshot: ${caption}` : `查看大图：${caption}`}>
+              <img src={url} alt={caption} loading={index < 2 ? 'eager' : 'lazy'} decoding="async" />
+            </a>
+            <figcaption>{caption}</figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  </section>
+)}
+
+<style>
+  .screens h2 {
+    margin: 6px 0 0;
+    font-size: clamp(24px, 3.5vw, 36px);
+    scroll-margin-top: calc(var(--nav-h) + 24px);
+  }
+  .screens-note { margin: 8px 0 18px; color: var(--sub); }
+  .screens-grid { display: grid; gap: 16px; }
+  figure {
+    display: grid;
+    align-content: start;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--white);
+  }
+  a { display: block; background: #f3f6f8; }
+  a:focus-visible { outline: 3px solid #287066; outline-offset: -3px; }
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 8 / 5;
+    object-fit: contain;
+  }
+  figcaption { padding: 10px 14px; color: var(--ink); font-size: 15px; font-weight: 650; }
+  @media (min-width: 760px) {
+    .screens-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img" aria-labelledby="title desc">
+  <title id="title">Dialysis workflow overview</title>
+  <desc id="desc">Illustrated workspace for scheduling, treatment, and quality review. No clinical data.</desc>
+  <defs>
+    <linearGradient id="back" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#102531"/>
+      <stop offset="1" stop-color="#0b131f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".2" cy=".2" r=".8">
+      <stop stop-color="#2c9b8b" stop-opacity=".33"/>
+      <stop offset="1" stop-color="#2c9b8b" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#90c8c0" stroke-opacity=".15"/>
+    </pattern>
+  </defs>
+  <path fill="url(#back)" d="M0 0h960v600H0z"/>
+  <path fill="url(#glow)" d="M0 0h960v600H0z"/>
+  <path fill="url(#grid)" d="M0 0h960v600H0z"/>
+  <rect x="108" y="106" width="744" height="398" rx="26" fill="#060d17" opacity=".6"/>
+  <rect x="108" y="94" width="744" height="398" rx="26" fill="#10212e" stroke="#54817f" stroke-opacity=".65"/>
+  <path d="M109 155h742M267 155v336" stroke="#34505b"/>
+  <g fill="#79e7cf">
+    <circle cx="142" cy="125" r="5"/>
+    <circle cx="158" cy="125" r="5" opacity=".5"/>
+    <circle cx="174" cy="125" r="5" opacity=".25"/>
+  </g>
+  <g font-family="system-ui,sans-serif">
+    <text x="202" y="131" fill="#d7ecec" font-size="16" letter-spacing="2">DIALYSIS WORKSPACE</text>
+    <rect x="665" y="110" width="155" height="30" rx="15" fill="#25423f"/>
+    <text x="742" y="130" text-anchor="middle" fill="#adf5df" font-size="13" letter-spacing="1.2">SYNTHETIC DEMO</text>
+    <rect x="124" y="182" width="127" height="39" rx="9" fill="#264648"/>
+    <g fill="#a5bec7" font-size="15">
+      <text x="141" y="207" fill="#b9f5e5">Overview</text>
+      <text x="141" y="247">Schedule</text>
+      <text x="141" y="287">Treatment</text>
+      <text x="141" y="327">Quality</text>
+    </g>
+    <text x="300" y="208" fill="#f3f9f8" font-size="30" font-weight="650">From shift to review</text>
+    <text x="300" y="237" fill="#9eb7c0" font-size="15">One view of the treatment workflow</text>
+    <path d="M347 301H734" stroke="#457872" stroke-width="2" stroke-dasharray="4 6"/>
+    <g fill="#1e3e42" stroke="#6bdcc4" stroke-width="2">
+      <circle cx="347" cy="301" r="21"/>
+      <circle cx="476" cy="301" r="21"/>
+      <circle cx="605" cy="301" r="21"/>
+      <circle cx="734" cy="301" r="21"/>
+    </g>
+    <g fill="#b3f9e6" text-anchor="middle" font-size="15" font-weight="650">
+      <text x="347" y="307">01</text>
+      <text x="476" y="307">02</text>
+      <text x="605" y="307">03</text>
+      <text x="734" y="307">04</text>
+    </g>
+    <g fill="#e1edee" text-anchor="middle" font-size="15">
+      <text x="347" y="348">Schedule</text>
+      <text x="476" y="348">Prepare</text>
+      <text x="605" y="348">Record</text>
+      <text x="734" y="348">Review</text>
+    </g>
+    <rect x="300" y="380" width="520" height="75" rx="12" fill="#172f3a" stroke="#2b4c54"/>
+    <text x="321" y="414" fill="#def0ed" font-size="15">TREATMENT WORKFLOW</text>
+    <text x="321" y="437" fill="#a1bac3" font-size="13">Illustration only / No clinical data</text>
+    <path d="M611 421h38l10-17 14 29 15-23 11 11h94" fill="none" stroke="#7ee6d0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

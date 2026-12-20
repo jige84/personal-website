@@ -1,0 +1,4 @@
+回滚核对 2026-12-19
+管理端写入的核对草稿 admin-upload-check 已删除。
+对应 PDF public/documents/handouts/admin-upload-check.pdf 已删除。
+公开站预览仍返回 200。

@@ -1,6 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HemodialysisScreenshots from '../components/HemodialysisScreenshots.astro';
+import HemodialysisWorkflow from '../components/HemodialysisWorkflow.astro';
 import WorkDetail from '../components/WorkDetail.astro';
+import hemodialysisEnglishBody from '../content/translations/hemodialysis-management-system.en.md?raw';
+import { isHemodialysisShowcase } from '../utils/hemodialysisShowcase';
 import { loadPublishedWorks, loadWorkBySlug } from '../utils/loadWorks';
 import type { Lang, WorkCategory } from '../utils/works';
 import { localizedDescription, localizedTitle } from '../utils/works';
@@ -19,6 +23,17 @@ const related = (await loadPublishedWorks())
   .filter((item) => item.slug !== work.slug && item.category === work.category)
   .slice(0, 3);
 ---
-<BaseLayout lang={lang} title={localizedTitle(work, lang)} description={localizedDescription(work, lang)}>
-  <WorkDetail work={work} related={related} lang={lang} />
+<BaseLayout lang={lang} title={localizedTitle(work, lang)} description={localizedDescription(work, lang)} theme={work.category}>
+  {isHemodialysisShowcase(work) ? (
+    <WorkDetail work={work} related={related} lang={lang} englishBody={hemodialysisEnglishBody}>
+      <HemodialysisScreenshots slot="media" lang={lang} images={work.previewImages} />
+      <HemodialysisWorkflow slot="showcase" lang={lang} />
+    </WorkDetail>
+  ) : (
+    <WorkDetail work={work} related={related} lang={lang} />
+  )}
 </BaseLayout>
+<script>
+  import { initReveal } from '../scripts/motion';
+  initReveal();
+</script>

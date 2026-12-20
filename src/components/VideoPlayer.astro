@@ -1,0 +1,76 @@
+---
+import { t } from '../i18n/ui';
+import type { Lang, WorkRecord } from '../utils/works';
+import WorkCover from './WorkCover.astro';
+
+interface Props {
+  work: WorkRecord;
+  lang: Lang;
+  src: string;
+}
+
+const { work, lang, src } = Astro.props;
+const copy = t(lang);
+---
+{src ? (
+  <div class="video-shell" data-video-shell>
+    <button class="video-play" type="button" data-video-play data-video-src={src}>
+      <WorkCover work={work} lang={lang} />
+      <span>{copy.playVideo}</span>
+    </button>
+  </div>
+) : (
+  <p class="notice">{copy.videoPending}</p>
+)}
+<script>
+  function allowedPlayerSrc(raw: string | null): string | null {
+    if (!raw) return null;
+    try {
+      const url = new URL(raw, window.location.origin);
+      if (url.origin === window.location.origin && /\.(mp4|webm|ogg)$/i.test(url.pathname)) {
+        return url.toString();
+      }
+      if (url.protocol === 'https:' && url.hostname === 'player.bilibili.com' && url.pathname === '/player.html') {
+        return url.toString();
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  function playFromButton(button: Element) {
+    const src = allowedPlayerSrc(button.getAttribute('data-video-src'));
+    const shell = button.closest('[data-video-shell]');
+    if (!src || !shell) return;
+    const isLocalVideo = /\.(mp4|webm|ogg)(\?|$)/i.test(src);
+    if (isLocalVideo) {
+      const video = document.createElement('video');
+      video.className = 'video-player';
+      video.src = src;
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      shell.replaceChildren(video);
+      return;
+    }
+    const iframe = document.createElement('iframe');
+    iframe.className = 'video-player';
+    iframe.src = src;
+    iframe.allowFullscreen = true;
+    iframe.setAttribute('allow', 'fullscreen');
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.title = 'video';
+    shell.replaceChildren(iframe);
+  }
+
+  if (document.documentElement.dataset.videoPlayerBound !== '1') {
+    document.documentElement.dataset.videoPlayerBound = '1';
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const button = target.closest('[data-video-play]');
+      if (button) playFromButton(button);
+    });
+  }
+</script>

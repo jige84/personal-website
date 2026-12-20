@@ -1,0 +1,15 @@
+---
+import { t } from '../i18n/ui';
+import { contactPath, type Lang } from '../utils/works';
+
+interface Props {
+  lang: Lang;
+  boxed?: boolean;
+}
+
+const { lang, boxed = false } = Astro.props;
+const copy = t(lang);
+---
+<p class:list={[boxed && 'notice']}>
+  {copy.notesRequestBefore}<a class="text-link" href={contactPath(lang)}>{copy.contact}</a>{copy.notesRequestAfter}
+</p>

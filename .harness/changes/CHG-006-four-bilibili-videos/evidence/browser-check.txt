@@ -1,0 +1,23 @@
+浏览器核对 2026-12-20
+预览地址: http://127.0.0.1:4325/
+视口: 桌面默认宽度，移动端 390x844
+
+医学列表
+- `/medical/` 出现「宣教视频」展示区，共 4 个播放窗口。
+- 四条标题分别为：透析日进门那几分钟，护士都在核对这些事；血磷老是超标？透析控磷目标与日常办法；肾脏不只排毒排水，还管造血：一次讲清肾性贫血；百分之五 MV 横屏。
+- 每条显示科普受众、AI 生成内容、「查看作品」和「在 B 站打开」。
+- 点击第一条封面后，iframe 为 `https://player.bilibili.com/player.html?bvid=BV1yVUpzkEMv&autoplay=0&danmaku=0`，播放器画面可见。
+- 再点击第二条封面后，页面同时保留已加载播放器。
+- 分类筛选「宣教视频」后计数为 4 件作品，列表只保留这 4 条视频卡片。
+- `/en/medical/` 同样展示 4 条 Education videos。
+
+详情页
+- `/medical/renal-anemia-explainer/` 显示 AI 标识、免责声明和「在 B 站打开」，无下载入口。
+- 点击播放后 iframe 为 `https://player.bilibili.com/player.html?bvid=BV1riUJzFEnQ&autoplay=0&danmaku=0`。
+- `/medical/dialysis-day-checkin/`、`/medical/edu-ep01-hyperphosphatemia/`、`/medical/dialysis-fluid-education/`、`/en/medical/renal-anemia-explainer/` 均返回 200，并含播放按钮。
+
+回归
+- 首页仍可打开，医学入口显示 31 件作品，精选区出现这 4 条视频。
+- `/aigc/`、`/apps/` 返回 200，未出现视频播放窗口。
+- 公开页正文未出现医院名称。
+- 390 宽时医学列表改为单列，筛选仍可用。

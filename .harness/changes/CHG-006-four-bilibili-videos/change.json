@@ -1,0 +1,80 @@
+{
+  "id": "CHG-006-four-bilibili-videos",
+  "title": "四条 B 站宣教视频的站内播放与展示",
+  "tier": "strict",
+  "status": "ready_for_review",
+  "owner": "Owner",
+  "riskLevel": "medium",
+  "approval": {
+    "statusOwner": "Owner",
+    "statusChangedAt": "2026-12-20",
+    "basisPath": "summary.md",
+    "acceptance": {
+      "approver": "项目负责人",
+      "approvedAt": "2026-12-20",
+      "evidencePath": "acceptance.md"
+    },
+    "release": {
+      "approver": null,
+      "approvedAt": null,
+      "evidencePath": null
+    },
+    "waivers": []
+  },
+  "verification": {
+    "commands": [
+      {
+        "name": "unit-test",
+        "command": "npm test",
+        "executedAt": "2026-12-20",
+        "exitCode": 0,
+        "outputSha256": "1514a1301107ca33eefc9be3930e41e881bb20c0fe1fa57117000932bef80941",
+        "outputPath": "evidence/test-output.txt"
+      },
+      {
+        "name": "astro-check",
+        "command": "npx astro check",
+        "executedAt": "2026-12-20",
+        "exitCode": 0,
+        "outputSha256": "4234049ab60913f2421490361edb4b9815b52cc16971b21bd47a7060ba60bef9",
+        "outputPath": "evidence/check-output.txt"
+      },
+      {
+        "name": "build",
+        "command": "npm run build",
+        "executedAt": "2026-12-20",
+        "exitCode": 0,
+        "outputSha256": "2cafdbcc529be9373ae627dc60e5816f0b01debc4a7a0489fcdce36c58167173",
+        "outputPath": "evidence/build-output.txt"
+      }
+    ]
+  },
+  "evidence": [
+    "evidence/test-output.txt",
+    "evidence/check-output.txt",
+    "evidence/build-output.txt",
+    "evidence/browser-check.txt",
+    "evidence/rollback-check.txt",
+    "evidence/security/secrets-scan.txt",
+    "evidence/security/deps-audit.txt",
+    "evidence/security/permission-matrix.md",
+    "evidence/security/data-leak-check.md"
+  ],
+  "security": {
+    "sensitiveDataChecked": true,
+    "permissionChecked": true,
+    "evidencePath": "evidence/security/data-leak-check.md"
+  },
+  "cost": {
+    "modelCalls": 1,
+    "wallClockMinutes": 40,
+    "measurementSource": "本会话墙钟约 40 分钟，含 B 站核对、作品入库、列表播放展示、浏览器核验与治理归档",
+    "inputTokens": null,
+    "outputTokens": null
+  },
+  "rollback": {
+    "planPath": "rollback.md",
+    "verifiedAt": "2026-12-20",
+    "verificationEvidencePath": "evidence/rollback-check.txt"
+  }
+}

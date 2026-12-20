@@ -1,0 +1,84 @@
+---
+import type { Lang } from '../utils/works';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = lang === 'en' ? {
+  label: 'Illustrative workflow',
+  title: 'Follow a dialysis session',
+  note: 'This AI-assisted illustration shows the workflow, not a live system. It contains no real patient or facility data.',
+  steps: [
+    { title: 'Schedule a session', text: 'Assign a shift and station. The system checks station availability and whether the station matches the required zone.' },
+    { title: 'Prepare for treatment', text: 'Bring the active prescription and orders due for this session into the treatment workspace for review.' },
+    { title: 'Record treatment', text: 'Document observations, complications, and what was actually carried out in the session record.' },
+    { title: 'Review quality', text: 'Review alerts and quality indicators, then check the monthly report against the recorded activity.' },
+  ],
+} : {
+  label: '流程示意',
+  title: '一次透析如何在系统里完成',
+  note: '本示意图为重新绘制，不是生产系统界面，不含真实患者或科室数据。',
+  steps: [
+    { title: '排班与机位', text: '安排班次和机位，变更时检查机位占用与分区是否匹配。' },
+    { title: '治疗准备', text: '在透析工作台带入有效处方与当次应执行的医嘱，供工作人员核对。' },
+    { title: '记录与执行', text: '记录治疗中的观察、并发症和医嘱执行情况，并关联到本次透析。' },
+    { title: '预警与质控', text: '查看预警和质控指标，结合日常记录复核月度质控报表。' },
+  ],
+};
+---
+<section class="workflow" aria-labelledby="dialysis-workflow-heading">
+  <p class="kicker">{copy.label}</p>
+  <h2 id="dialysis-workflow-heading">{copy.title}</h2>
+  <ol>
+    {copy.steps.map((step, index) => (
+      <li>
+        <span class="step-number">{String(index + 1).padStart(2, '0')}</span>
+        <h3>{step.title}</h3>
+        <p>{step.text}</p>
+      </li>
+    ))}
+  </ol>
+  <p class="workflow-note">{copy.note}</p>
+</section>
+
+<style>
+  .workflow {
+    padding: clamp(20px, 4vw, 36px);
+    border: 1px solid #b9d1cf;
+    border-radius: 20px;
+    background: #eaf3f1;
+    color: #142f3a;
+  }
+
+  h2 {
+    margin: 6px 0 20px;
+    font-size: clamp(22px, 3vw, 32px);
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 16px;
+    border: 1px solid #c6dbd8;
+    border-radius: 12px;
+    background: #f9fcfb;
+  }
+
+  .step-number {
+    color: #24645b;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  h3 { margin: 8px 0 6px; font-size: 17px; }
+  li p, .workflow-note { color: #385962; font-size: 14px; }
+  li p { margin: 0; }
+  .workflow-note { margin: 16px 0 0; }
+</style>

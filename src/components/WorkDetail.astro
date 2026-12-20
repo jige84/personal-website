@@ -2,76 +2,142 @@
 import { resolveAsset, resolveFile, siteConfig } from '../config/site';
 import { t } from '../i18n/ui';
 import type { Lang, WorkRecord } from '../utils/works';
+import { renderMarkdown } from '../utils/markdown';
 import {
   canDownload,
   listPath,
   localizedDescription,
   localizedTitle,
   needsDisclaimer,
+  showsDocumentFile,
+  showsNotesRequest,
 } from '../utils/works';
+import NotesRequestNotice from './NotesRequestNotice.astro';
+import {
+  bilibiliWatchUrl,
+  extractBilibiliBv,
+  safeDouyinUrl,
+  safeXiaohongshuUrl,
+  workPlayerSrc,
+} from '../utils/video';
+import VideoPlayer from './VideoPlayer.astro';
 import WorkCard from './WorkCard.astro';
+import WorkCover from './WorkCover.astro';
 
 interface Props {
   work: WorkRecord;
   related: WorkRecord[];
   lang: Lang;
+  englishBody?: string;
 }
 
-const { work, related, lang } = Astro.props;
+const { work, related, lang, englishBody } = Astro.props;
 const copy = t(lang);
 const title = localizedTitle(work, lang);
 const description = localizedDescription(work, lang);
-const showEnglishFallback = lang === 'en';
+const showEnglishFallback = lang === 'en' && !englishBody;
+const hasShowcase = Astro.slots.has('showcase');
+const hasCustomMedia = Boolean(work.previewImages?.length && Astro.slots.has('media'));
+const bilibiliBv = extractBilibiliBv(work.bilibiliBv);
+const bilibiliPage = bilibiliBv ? bilibiliWatchUrl(bilibiliBv) : '';
+const douyinPage = safeDouyinUrl(work.douyinUrl);
+const xiaohongshuPage = safeXiaohongshuUrl(work.xiaohongshuUrl);
+const playerSrc = workPlayerSrc(work, siteConfig.videoEmbedBase);
+const hasPlatformLinks = Boolean(bilibiliPage || douyinPage || xiaohongshuPage);
+const bodyHtml = renderMarkdown(lang === 'en' && englishBody ? englishBody : work.body);
+const showDocumentFile = showsDocumentFile(work);
+const showNotesRequest = showsNotesRequest(work);
 ---
-<article class="space-y-8">
-  <p><a class="text-sm text-[var(--accent)]" href={listPath(work.category, lang)}>{copy.back}</a></p>
-  <header class="space-y-4">
-    <div class="flex flex-wrap gap-2 text-xs">
-      <span class={`rounded-full px-3 py-1 ${work.audience === 'public' ? 'bg-green-50 text-[var(--pub)]' : 'bg-slate-100 text-[var(--pro)]'}`}>
-        {work.audience === 'public' ? copy.public : copy.professional}
-      </span>
-      {work.aiGenerated && <span class="rounded-full bg-violet-50 px-3 py-1 text-[var(--ai)]">{copy.aiGenerated}</span>}
-      {work.placeholder && <span class="rounded-full bg-amber-50 px-3 py-1 text-amber-800">{copy.placeholder}</span>}
+<article class="detail">
+  <p><a class="back-link" href={listPath(work.category, lang)}>{copy.back}</a></p>
+  <header class="detail-hero">
+    <div data-reveal>
+      <div class="chip-row">
+        <span class={`chip ${work.audience === 'public' ? 'chip--pub' : 'chip--pro'}`}>
+          {work.audience === 'public' ? copy.public : copy.professional}
+        </span>
+        {work.aiGenerated && <span class="chip chip--ai">{copy.aiGenerated}</span>}
+        {work.placeholder && <span class="chip">{copy.placeholder}</span>}
+      </div>
+      <h1>{title}</h1>
+      <p class="lede">{description}</p>
     </div>
-    <h1 class="text-4xl font-semibold tracking-tight">{title}</h1>
-    <p class="text-lg text-[var(--text-soft)]">{description}</p>
-    <p class="text-sm text-[var(--text-soft)]">{work.publishedAt} · {work.tags.join(' / ')}</p>
+    <aside class="detail-aside" data-reveal>
+      <dl>
+        <dt>{copy.publishedOn}</dt>
+        <dd>{work.publishedAt}</dd>
+      </dl>
+      <dl>
+        <dt>{copy.tags}</dt>
+        <dd>{work.tags.join(' / ')}</dd>
+      </dl>
+      <dl>
+        <dt>{copy.audience}</dt>
+        <dd>{work.audience === 'public' ? copy.public : copy.professional}</dd>
+      </dl>
+      {work.aiGenerated && (
+        <p><span class="chip chip--ai">{copy.aiGenerated}</span></p>
+      )}
+      <div class="source-box">
+        <h2>{copy.source}</h2>
+        <p>{work.source}</p>
+        <p>{work.copyright}</p>
+        {showNotesRequest && <NotesRequestNotice lang={lang} />}
+      </div>
+      {work.kind === 'project' && work.techStack && (
+        <p class="lede" style="font-size:14px;margin:0">{work.techStack.join(' · ')}</p>
+      )}
+    </aside>
   </header>
 
-  <img src={resolveAsset(work.cover)} alt={title} class="w-full rounded-3xl object-cover" />
-
-  {showEnglishFallback && (
-    <p class="rounded-2xl bg-[var(--bg-soft)] px-4 py-3 text-sm">{copy.noEnglishBody}</p>
+  {hasCustomMedia ? (
+    <slot name="media" />
+  ) : (
+    <div class="detail-media">
+      <WorkCover work={work} lang={lang} class="detail__cover" />
+    </div>
   )}
 
-  <div class="prose-body whitespace-pre-wrap">{work.body}</div>
+  <slot name="showcase" />
 
-  {work.mediaType === 'document' && work.fileUrl && (
-    <section class="space-y-3">
-      <h2 class="text-2xl font-semibold">{copy.preview}</h2>
-      <iframe class="h-[70vh] w-full rounded-2xl border border-[var(--line)]" src={resolveFile(work.fileUrl)} title={title}></iframe>
-      <div class="flex flex-wrap gap-3 text-sm">
-        <a class="text-[var(--accent)]" href={resolveFile(work.fileUrl)} target="_blank" rel="noreferrer">{copy.openFile}</a>
-        {canDownload(work) && <a class="text-[var(--accent)]" href={resolveFile(work.fileUrl)} download>{copy.download}</a>}
-      </div>
+  {showEnglishFallback && (
+    <p class="notice">{copy.noEnglishBody}</p>
+  )}
+
+  <section class="article-read">
+    {work.category === 'medical' && work.mediaType === 'document' && (
+      <div class="section__head"><h2>{copy.fullText}</h2></div>
+    )}
+    <div class="prose-body" set:html={bodyHtml} />
+    {showNotesRequest && <NotesRequestNotice lang={lang} boxed />}
+  </section>
+
+  {showDocumentFile && (
+    <section>
+      <div class="section__head"><h2>{copy.preview}</h2></div>
+      <iframe class="preview-frame" src={resolveFile(work.fileUrl!)} title={title}></iframe>
+      <p class="chip-row" style="margin-top:12px">
+        <a class="text-link" href={resolveFile(work.fileUrl!)} target="_blank" rel="noreferrer">{copy.openFile}</a>
+        {canDownload(work) && <a class="text-link" href={resolveFile(work.fileUrl!)} download>{copy.download}</a>}
+      </p>
     </section>
   )}
 
   {work.mediaType === 'app' && work.fileUrl && (
-    <section class="space-y-3">
-      <h2 class="text-2xl font-semibold">{copy.preview}</h2>
-      <iframe class="h-[80vh] w-full rounded-2xl border border-[var(--line)]" src={resolveFile(work.fileUrl)} title={title}></iframe>
-      <a class="text-sm text-[var(--accent)]" href={resolveFile(work.fileUrl)} target="_blank" rel="noreferrer">{copy.openFile}</a>
+    <section>
+      <div class="section__head"><h2>{copy.preview}</h2></div>
+      <iframe class="preview-frame" style="min-height:80vh" src={resolveFile(work.fileUrl)} title={title}></iframe>
+      <p style="margin-top:12px"><a class="text-link" href={resolveFile(work.fileUrl)} target="_blank" rel="noreferrer">{copy.openFile}</a></p>
     </section>
   )}
 
-  {(work.mediaType === 'image' || work.mediaType === 'gallery' || (work.mediaType === 'app' && !work.fileUrl)) && (
-    <section class="space-y-3">
-      <h2 class="text-2xl font-semibold">{copy.preview}</h2>
-      <div class="grid gap-4 md:grid-cols-2">
+  {!hasShowcase && (work.mediaType === 'image' || work.mediaType === 'gallery' || (work.mediaType === 'app' && !work.fileUrl)) && (
+    <section>
+      <div class="section__head"><h2>{copy.preview}</h2></div>
+      <div class="gallery">
         {(work.previewImages?.length ? work.previewImages : [work.cover]).map((image) => (
           <a href={resolveAsset(image)} target="_blank" rel="noreferrer">
-            <img src={resolveAsset(image)} alt={title} class="min-h-48 w-full rounded-2xl bg-[var(--bg-soft)] object-contain" />
+            <img src={resolveAsset(image)} alt={title} />
           </a>
         ))}
       </div>
@@ -79,80 +145,37 @@ const showEnglishFallback = lang === 'en';
   )}
 
   {work.mediaType === 'video' && (
-    <section class="space-y-3">
-      <h2 class="text-2xl font-semibold">{copy.preview}</h2>
-      {work.videoUrl ? (
-        <div data-video-shell>
-          <button class="relative block w-full overflow-hidden rounded-3xl" type="button" data-video-play data-video-src={work.videoUrl}>
-            <img src={resolveAsset(work.cover)} alt={title} class="w-full" />
-            <span class="absolute inset-0 flex items-center justify-center bg-black/30 text-white">{copy.playVideo}</span>
-          </button>
-        </div>
-      ) : (
-        <p class="rounded-2xl bg-[var(--bg-soft)] px-4 py-3">{copy.videoPending}</p>
+    <section>
+      <div class="section__head"><h2>{copy.preview}</h2></div>
+      <VideoPlayer work={work} lang={lang} src={playerSrc} />
+      {hasPlatformLinks && (
+        <p class="chip-row" style="margin-top:12px">
+          {bilibiliPage && (
+            <a class="text-link" href={bilibiliPage} target="_blank" rel="noopener noreferrer">{copy.watchOnBilibili}</a>
+          )}
+          {douyinPage && (
+            <a class="text-link" href={douyinPage} target="_blank" rel="noopener noreferrer">{copy.watchOnDouyin}</a>
+          )}
+          {xiaohongshuPage && (
+            <a class="text-link" href={xiaohongshuPage} target="_blank" rel="noopener noreferrer">{copy.watchOnXiaohongshu}</a>
+          )}
+        </p>
       )}
     </section>
   )}
 
-  {work.kind === 'project' && work.techStack && (
-    <p class="text-sm text-[var(--text-soft)]">{work.techStack.join(' · ')}</p>
-  )}
-
-  <section class="space-y-2 rounded-3xl bg-[var(--bg-soft)] p-5 text-sm">
-    <h2 class="text-lg font-semibold">{copy.source}</h2>
-    <p>{work.source}</p>
-    <p>{work.copyright}</p>
-  </section>
-
   {needsDisclaimer(work) && (
-    <p class="rounded-2xl bg-[var(--bg-soft)] px-4 py-3 text-sm text-[var(--text-soft)]">
+    <p class="notice">
       {lang === 'en' ? siteConfig.disclaimerEn : siteConfig.disclaimerZh}
     </p>
   )}
 
   {related.length > 0 && (
-    <section class="space-y-4">
-      <h2 class="text-2xl font-semibold">{copy.related}</h2>
-      <div class="grid gap-6 md:grid-cols-3">
+    <section>
+      <div class="section__head"><h2>{copy.related}</h2></div>
+      <div class="work-grid">
         {related.map((item) => <WorkCard work={item} lang={lang} />)}
       </div>
     </section>
   )}
 </article>
-<script>
-  function safeVideoSrc(raw: string | null): string | null {
-    if (!raw) return null;
-    try {
-      const url = new URL(raw, window.location.origin);
-      if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
-      return url.toString();
-    } catch {
-      return null;
-    }
-  }
-
-  document.querySelectorAll('[data-video-play]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const src = safeVideoSrc(button.getAttribute('data-video-src'));
-      const shell = button.closest('[data-video-shell]');
-      if (!src || !shell) return;
-      const isLocalVideo = /\.(mp4|webm|ogg)(\?|$)/i.test(src);
-      if (isLocalVideo) {
-        const video = document.createElement('video');
-        video.className = 'aspect-video w-full rounded-3xl';
-        video.src = src;
-        video.controls = true;
-        video.autoplay = true;
-        video.playsInline = true;
-        shell.replaceChildren(video);
-        return;
-      }
-      const iframe = document.createElement('iframe');
-      iframe.className = 'aspect-video w-full rounded-3xl';
-      iframe.src = src;
-      iframe.allowFullscreen = true;
-      iframe.title = 'video';
-      shell.replaceChildren(iframe);
-    });
-  });
-</script>

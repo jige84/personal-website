@@ -1,0 +1,80 @@
+{
+  "id": "CHG-007-aigc-education-videos",
+  "title": "宣教视频改到 AIGC 页并让医学列表只保留文字作品",
+  "tier": "strict",
+  "status": "ready_for_review",
+  "owner": "Owner",
+  "riskLevel": "medium",
+  "approval": {
+    "statusOwner": "Owner",
+    "statusChangedAt": "2026-12-20",
+    "basisPath": "summary.md",
+    "acceptance": {
+      "approver": "项目负责人",
+      "approvedAt": "2026-12-20",
+      "evidencePath": "acceptance.md"
+    },
+    "release": {
+      "approver": null,
+      "approvedAt": null,
+      "evidencePath": null
+    },
+    "waivers": []
+  },
+  "verification": {
+    "commands": [
+      {
+        "name": "unit-test",
+        "command": "npm test",
+        "executedAt": "2026-12-20",
+        "exitCode": 0,
+        "outputSha256": "b3bd838b3edf8e8e4af1a831c41052e8d4004107d0c19e2b3d1be5ed20093854",
+        "outputPath": "evidence/test-output.txt"
+      },
+      {
+        "name": "astro-check",
+        "command": "npx astro check",
+        "executedAt": "2026-12-20",
+        "exitCode": 0,
+        "outputSha256": "25d167de618b859a0239082de6fa963992bad4000b0f43106640730cfd469df5",
+        "outputPath": "evidence/check-output.txt"
+      },
+      {
+        "name": "build",
+        "command": "npm run build",
+        "executedAt": "2026-12-20",
+        "exitCode": 0,
+        "outputSha256": "29ddf8b173e276bc0912e2b20b54cea49db8fe9b7bb32227e2f6990ad2833c7c",
+        "outputPath": "evidence/build-output.txt"
+      }
+    ]
+  },
+  "evidence": [
+    "evidence/test-output.txt",
+    "evidence/check-output.txt",
+    "evidence/build-output.txt",
+    "evidence/browser-check.txt",
+    "evidence/rollback-check.txt",
+    "evidence/security/secrets-scan.txt",
+    "evidence/security/deps-audit.txt",
+    "evidence/security/permission-matrix.md",
+    "evidence/security/data-leak-check.md"
+  ],
+  "security": {
+    "sensitiveDataChecked": true,
+    "permissionChecked": true,
+    "evidencePath": "evidence/security/data-leak-check.md"
+  },
+  "cost": {
+    "modelCalls": 1,
+    "wallClockMinutes": 30,
+    "measurementSource": "本会话墙钟约 30 分钟，含分类调整、列表改版、浏览器核验与治理归档",
+    "inputTokens": null,
+    "outputTokens": null
+  },
+  "rollback": {
+    "planPath": "rollback.md",
+    "verifiedAt": "2026-12-20",
+    "verificationEvidencePath": "evidence/rollback-check.txt"
+  }
+}

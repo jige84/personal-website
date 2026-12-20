@@ -1,7 +1,17 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
-<BaseLayout lang="en" title="Page not found" description="Page not found" langSwitchHref="/">
-  <h1 class="text-4xl font-semibold">Page not found</h1>
-  <p class="mt-4"><a class="text-[var(--accent)]" href="/en/">Back home</a></p>
+<BaseLayout lang="en" title="Page not found" description="Page not found" langSwitchHref="/" theme="default">
+  <div class="not-found" data-reveal>
+    <header class="page-head">
+      <p class="kicker">404</p>
+      <h1 class="page-title">This page is not in the archive</h1>
+      <p>Return home and start again from the three collections.</p>
+    </header>
+    <a class="btn btn--solid" href="/en/">Back home</a>
+  </div>
 </BaseLayout>
+<script>
+  import { initReveal } from '../../scripts/motion';
+  initReveal();
+</script>

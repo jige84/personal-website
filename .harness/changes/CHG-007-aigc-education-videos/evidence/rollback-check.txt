@@ -1,0 +1,8 @@
+回滚核对 2026-12-20
+回滚步骤保持可执行：用 Git 恢复 4 条视频分类、列表页、首页文案、重定向和样式后重新构建。
+本核对未实际回退工作区，因为当前变更尚未发布。
+核对依据：
+- `rollback.md` 已写明触发条件、步骤和验证路径。
+- 回滚后 `/medical/` 应重新出现原有已发布医学作品；`/aigc/dialysis-fluid-education/` 仍可打开。
+- 播放器白名单未放宽，回滚不会留下任意外站嵌入。
+若需整变更回滚：恢复 `src/content/works/`、`src/views/ListView.astro`、`src/views/HomeView.astro`、`src/components/VideoShowcase.astro`、`src/components/WorkFilters.astro`、`src/utils/works.ts`、`astro.config.mjs` 与 `src/styles/pages.css` 后执行 `npm run build`。

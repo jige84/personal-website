@@ -1,0 +1,8 @@
+回滚核对 2026-12-20
+回滚步骤保持可执行：用 Git 恢复列表页、筛选组件、视频展示、作品卡片、分组函数、文案和样式后重新构建。
+本核对未实际回退工作区，因为当前变更尚未发布。
+核对依据：
+- `rollback.md` 已写明触发条件、步骤和验证路径。
+- 回滚后 `/aigc/` 与 `/medical/` 仍应可打开；搜索和分类筛选应可用。
+- 播放器白名单未放宽，回滚不会留下任意外站嵌入。
+若需整变更回滚：恢复 `src/views/ListView.astro`、`src/components/WorkFilters.astro`、`src/components/VideoShowcase.astro`、`src/components/WorkCard.astro`、`src/utils/works.ts`、`src/i18n/ui.ts`、`src/styles/pages.css` 与 `tests/works.test.mjs` 后执行 `npm run build`。

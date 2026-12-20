@@ -1,0 +1,10 @@
+16:03:23 [content] Syncing content
+16:03:23 [content] Synced content
+16:03:23 [types] Generated 394ms
+16:03:23 [check] Getting diagnostics for Astro files in E:\个人网站...
+Result (57 files): 
+- 0 errors
+- 0 warnings
+- 0 hints
+
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm.

@@ -1,0 +1,105 @@
+
+> personal-portfolio@0.1.0 build
+> astro build
+
+16:03:26 [content] Syncing content
+16:03:26 [content] Synced content
+16:03:26 [types] Generated 371ms
+16:03:26 [build] output: "static"
+16:03:26 [build] mode: "static"
+16:03:26 [build] directory: E:\个人网站\dist\
+16:03:26 [build] Collecting build info...
+16:03:26 [build] ✓ Completed in 387ms.
+16:03:26 [build] Building static entrypoints...
+16:03:26 [vite] ✓ built in 171ms
+16:03:26 [vite] ✓ built in 55ms
+16:03:26 [build] Rearranging server assets...
+
+ generating static routes 
+16:03:27   ├─ /404.html (+9ms) 
+16:03:27   ├─ /about/index.html (+5ms) 
+16:03:27   ├─ /aigc/medical-asset-library/index.html (+3ms) 
+16:03:27   ├─ /aigc/kidney-day-gallery/index.html (+2ms) 
+16:03:27   ├─ /aigc/index.html (+4ms) 
+16:03:27   ├─ /apps/bicarb-calculator/index.html (+2ms) 
+16:03:27   ├─ /apps/crrt-calculator/index.html (+2ms) 
+16:03:27   ├─ /apps/index.html (+2ms) 
+16:03:27   ├─ /contact/index.html (+3ms) 
+16:03:27   ├─ /en/404/index.html (+2ms) 
+16:03:27   ├─ /en/about/index.html (+2ms) 
+16:03:27   ├─ /en/aigc/medical-asset-library/index.html (+2ms) 
+16:03:27   ├─ /en/aigc/kidney-day-gallery/index.html (+1ms) 
+16:03:27   ├─ /en/aigc/index.html (+2ms) 
+16:03:27   ├─ /en/apps/bicarb-calculator/index.html (+2ms) 
+16:03:27   ├─ /en/apps/crrt-calculator/index.html (+1ms) 
+16:03:27   ├─ /en/apps/index.html (+2ms) 
+16:03:27   ├─ /en/contact/index.html (+2ms) 
+16:03:27   ├─ /en/medical/ada-easd-2026-dm-notes/index.html (+2ms) 
+16:03:27   ├─ /en/medical/ash-iron-deficiency-notes/index.html (+1ms) 
+16:03:27   ├─ /en/medical/brazil-hdf-notes/index.html (+1ms) 
+16:03:27   ├─ /en/medical/drug-induced-kidney-injury-notes/index.html (+1ms) 
+16:03:27   ├─ /en/medical/euvas-aav-kidney-endpoints-notes/index.html (+2ms) 
+16:03:27   ├─ /en/medical/euvas-iga-vasculitis-notes/index.html (+1ms) 
+16:03:27   ├─ /en/medical/kdoqi-hypertension-notes/index.html (+2ms) 
+16:03:27   ├─ /en/medical/nkf-impact-proteinuria-notes/index.html (+1ms) 
+16:03:27   ├─ /en/medical/residual-kidney-function-notes/index.html (+1ms) 
+16:03:27   ├─ /en/medical/dialysis-fluid-education/index.html (+2ms) 
+16:03:27   ├─ /en/medical/membranous-nephropathy/index.html (+1ms) 
+16:03:27   ├─ /en/medical/ccb-slides/index.html (+1ms) 
+16:03:27   ├─ /en/medical/edu-poster-series/index.html (+1ms) 
+16:03:27   ├─ /en/medical/korea-hcv-outbreak-review/index.html (+1ms) 
+16:03:27   ├─ /en/medical/ckd-mbd-shpt/index.html (+1ms) 
+16:03:27   ├─ /en/medical/aki-hemodynamics/index.html (+3ms) 
+16:03:27   ├─ /en/medical/fistula-needle-hemostasis/index.html (+1ms) 
+16:03:27   ├─ /en/medical/hypercalcemia-calcium-phosphate/index.html (+1ms) 
+16:03:27   ├─ /en/medical/catheter-consensus-slides/index.html (+1ms) 
+16:03:27   ├─ /en/medical/catheter-thrombosis/index.html (+1ms) 
+16:03:27   ├─ /en/medical/finerenone-vs-spironolactone/index.html (+1ms) 
+16:03:27   ├─ /en/medical/dialysis-thrombocytopenia/index.html (+2ms) 
+16:03:27   ├─ /en/medical/diuretics-selection/index.html (+1ms) 
+16:03:27   ├─ /en/medical/hdf-pre-post-dilution/index.html (+1ms) 
+16:03:27   ├─ /en/medical/hemodialysis-ktv/index.html (+1ms) 
+16:03:27   ├─ /en/medical/ckd-hyperphosphatemia/index.html (+1ms) 
+16:03:27   ├─ /en/medical/ckd-metabolic-acidosis/index.html (+1ms) 
+16:03:27   ├─ /en/medical/shpt-explainer/index.html (+1ms) 
+16:03:27   ├─ /en/medical/index.html (+2ms) 
+16:03:27   ├─ /en/resume/index.html (+3ms) 
+16:03:27   ├─ /en/index.html (+4ms) 
+16:03:27   ├─ /medical/ada-easd-2026-dm-notes/index.html (+2ms) 
+16:03:27   ├─ /medical/ash-iron-deficiency-notes/index.html (+2ms) 
+16:03:27   ├─ /medical/brazil-hdf-notes/index.html (+1ms) 
+16:03:27   ├─ /medical/drug-induced-kidney-injury-notes/index.html (+1ms) 
+16:03:27   ├─ /medical/euvas-aav-kidney-endpoints-notes/index.html (+1ms) 
+16:03:27   ├─ /medical/euvas-iga-vasculitis-notes/index.html (+1ms) 
+16:03:27   ├─ /medical/kdoqi-hypertension-notes/index.html (+1ms) 
+16:03:27   ├─ /medical/nkf-impact-proteinuria-notes/index.html (+1ms) 
+16:03:27   ├─ /medical/residual-kidney-function-notes/index.html (+1ms) 
+16:03:27   ├─ /medical/dialysis-fluid-education/index.html (+2ms) 
+16:03:27   ├─ /medical/membranous-nephropathy/index.html (+2ms) 
+16:03:27   ├─ /medical/ccb-slides/index.html (+2ms) 
+16:03:27   ├─ /medical/edu-poster-series/index.html (+2ms) 
+16:03:27   ├─ /medical/korea-hcv-outbreak-review/index.html (+1ms) 
+16:03:27   ├─ /medical/ckd-mbd-shpt/index.html (+1ms) 
+16:03:27   ├─ /medical/aki-hemodynamics/index.html (+1ms) 
+16:03:27   ├─ /medical/fistula-needle-hemostasis/index.html (+1ms) 
+16:03:27   ├─ /medical/hypercalcemia-calcium-phosphate/index.html (+1ms) 
+16:03:27   ├─ /medical/catheter-consensus-slides/index.html (+1ms) 
+16:03:27   ├─ /medical/catheter-thrombosis/index.html (+1ms) 
+16:03:27   ├─ /medical/finerenone-vs-spironolactone/index.html (+1ms) 
+16:03:27   ├─ /medical/dialysis-thrombocytopenia/index.html (+1ms) 
+16:03:27   ├─ /medical/diuretics-selection/index.html (+1ms) 
+16:03:27   ├─ /medical/hdf-pre-post-dilution/index.html (+1ms) 
+16:03:27   ├─ /medical/hemodialysis-ktv/index.html (+1ms) 
+16:03:27   ├─ /medical/ckd-hyperphosphatemia/index.html (+1ms) 
+16:03:27   ├─ /medical/ckd-metabolic-acidosis/index.html (+1ms) 
+16:03:27   ├─ /medical/shpt-explainer/index.html (+1ms) 
+16:03:27   ├─ /medical/index.html (+2ms) 
+16:03:27   ├─ /resume/index.html (+2ms) 
+16:03:27   ├─ /index.html (+2ms) 
+16:03:27 ✓ Completed in 170ms.
+
+16:03:27 [build] ✓ Completed in 551ms.
+16:03:27 [@astrojs/sitemap] `sitemap-index.xml` created at `dist`
+16:03:27 [build] 80 page(s) built in 962ms
+16:03:27 [build] Complete!
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm.

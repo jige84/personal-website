@@ -1,7 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<BaseLayout lang="zh" title="页面不存在" description="页面不存在" langSwitchHref="/en/">
-  <h1 class="text-4xl font-semibold">页面不存在</h1>
-  <p class="mt-4"><a class="text-[var(--accent)]" href="/">返回首页</a></p>
+<BaseLayout lang="zh" title="页面不存在" description="页面不存在" langSwitchHref="/en/" theme="default">
+  <div class="not-found" data-reveal>
+    <header class="page-head">
+      <p class="kicker">404</p>
+      <h1 class="page-title">这一页不在目录里</h1>
+      <p>可以回到首页，从三个作品入口重新查找。</p>
+    </header>
+    <a class="btn btn--solid" href="/">返回首页</a>
+  </div>
 </BaseLayout>
+<script>
+  import { initReveal } from '../scripts/motion';
+  initReveal();
+</script>

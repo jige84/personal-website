@@ -1,0 +1,22 @@
+
+> personal-portfolio@0.1.0 test
+> node --experimental-strip-types --test tests/*.test.mjs
+
+✔ 作品 Markdown 可以往返解析 (1.2799ms)
+✔ 发布核对会拦截医院名称和指南原文下载 (0.1899ms)
+✔ 未确认合规时不能发布作品 (3.1417ms)
+✔ 上传接口拒绝路径穿越并允许按原路径替换视频 (1.5297ms)
+✔ 未发布作品不会进入公开筛选结果 (0.4473ms)
+✔ 关键词和年份可以同时过滤 (0.3817ms)
+✔ 关键词可以匹配标签 (0.0762ms)
+✔ 公众作品和医疗场景应用需要免责声明 (0.0642ms)
+✔ 只有授权且存在文件时才允许下载 (0.0766ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.9091
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm.

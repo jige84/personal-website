@@ -1,0 +1,31 @@
+依赖审计 2026-12-20
+新增依赖: 无
+审计命令: npm audit --registry https://registry.npmjs.org
+本变更未新增 npm 依赖。
+既有 Astro 依赖链仍有 4 个 moderate 级 css-what 公告，强制修复会把 Astro 降到 5.x。
+
+# npm audit report
+
+css-what  2.0.0 - 8.0.0
+Severity: moderate
+css-what accepts and re-emits raw CSS structural delimiters in selectors (scope-escape / CSS injection in consumers) - https://github.com/advisories/GHSA-4x64-245j-54h4
+css-what: Deeply nested selectors overflow the parser call stack - https://github.com/advisories/GHSA-2xp8-p559-r942
+css-what: Serializing deeply nested selector ASTs exhausts the call stack - https://github.com/advisories/GHSA-9j36-46c5-8qff
+fix available via `npm audit fix --force`
+Will install astro@5.15.9, which is a breaking change
+node_modules/css-what
+  css-select  2.1.0 - 6.0.0
+  Depends on vulnerable versions of css-what
+  node_modules/css-select
+    svgo  >=2.0.0
+    Depends on vulnerable versions of css-select
+    Depends on vulnerable versions of css-what
+    node_modules/svgo
+      astro  >=5.16.0
+      Depends on vulnerable versions of svgo
+      node_modules/astro
+
+4 moderate severity vulnerabilities
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force

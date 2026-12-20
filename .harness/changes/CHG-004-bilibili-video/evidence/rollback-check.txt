@@ -1,0 +1,4 @@
+回滚核对 2026-12-19
+浏览器核验使用的临时 BV 号和平台链接已从 src/content/works/dialysis-fluid-education.md 移除。
+恢复后详情页重新只保留本地 videoUrl，点击播放加载本地 MP4。
+若需整变更回滚：恢复作品字段、详情页与管理端相关文件后重新构建。

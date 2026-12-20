@@ -3,22 +3,71 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { resumeContent } from '../config/resume';
 import { siteConfig } from '../config/site';
 import { t } from '../i18n/ui';
-import type { Lang } from '../utils/works';
+import { contactPath, workPath, type Lang } from '../utils/works';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const copy = t(lang);
+const skills = lang === 'en' ? resumeContent.skillsEn : resumeContent.skillsZh;
 ---
-<BaseLayout lang={lang} title={copy.about} description={copy.about}>
-  <h1 class="mb-6 text-4xl font-semibold">{copy.about}</h1>
-  <div class="grid max-w-4xl gap-8 md:grid-cols-[180px_1fr] md:items-start">
-    <img src={siteConfig.photo} alt={lang === 'en' ? siteConfig.nameEn : siteConfig.name} class="h-44 w-44 rounded-full object-cover" />
-    <div class="space-y-4 text-[var(--text-soft)]">
-      <p class="text-2xl font-semibold text-[var(--text)]">{lang === 'en' ? siteConfig.nameEn : siteConfig.name}</p>
-      <p>{lang === 'en' ? siteConfig.identityEn : siteConfig.identity}</p>
-      <p>{lang === 'en' ? resumeContent.summaryEn : resumeContent.summaryZh}</p>
-      <p>{lang === 'en' ? resumeContent.qualificationEn : resumeContent.qualificationZh}</p>
-      <p>{lang === 'en' ? 'Collaboration areas include medical education, patient education design, AIGC production, and clinical software.' : '合作方向包括医学教学、患者教育设计、AIGC 制作与临床软件。'}</p>
+<BaseLayout lang={lang} title={copy.about} description={copy.about} theme="default">
+  <header class="page-head" data-reveal>
+    <p class="kicker">{lang === 'en' ? siteConfig.brandEn : siteConfig.brand}</p>
+    <h1 class="page-title">{copy.about}</h1>
+  </header>
+  <div class="about-grid">
+    <div class="about-copy" data-reveal>
+      <p class="lede">{lang === 'en' ? resumeContent.publicSummaryEn : resumeContent.publicSummaryZh}</p>
+      <p class="lede">{copy.experienceText}</p>
+    </div>
+    <div data-reveal>
+      <div class="panel">
+        <h2>{lang === 'en' ? 'Collaboration' : '可合作方向'}</h2>
+        <p>{lang === 'en' ? 'Medical education, patient education design, AIGC production, and clinical software.' : '医学教学、患者教育设计、AIGC 制作与临床软件。'}</p>
+      </div>
     </div>
   </div>
+  <section class="about-section" data-reveal>
+    <div class="section__head">
+      <h2>{copy.workExperience}</h2>
+    </div>
+    <ol class="timeline experience-list">
+      {resumeContent.experience.map((item) => (
+        <li>
+          <p class="experience-list__period">{lang === 'en' ? item.periodEn : item.periodZh}</p>
+          <h3>{lang === 'en' ? item.titleEn : item.titleZh}</h3>
+          <p>{lang === 'en' ? item.en : item.zh}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+  <section class="about-section" data-reveal>
+    <div class="section__head">
+      <h2>{copy.personalAbilities}</h2>
+    </div>
+    <div class="ability-cards">
+      {skills.map((item) => (
+        <article>
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+          {item.work && (
+            <p class="ability-cards__link">
+              <a href={workPath(item.work, lang)}>{copy.viewCase}</a>
+            </p>
+          )}
+        </article>
+      ))}
+    </div>
+  </section>
+  <section class="resume-download panel" data-reveal>
+    <h2>{copy.resume}</h2>
+    <p>{copy.resumeContactHint}</p>
+    <p class="resume-download__action">
+      <a class="btn btn--solid" href={contactPath(lang)}>{copy.contactMe}</a>
+    </p>
+  </section>
 </BaseLayout>
+<script>
+  import { initReveal } from '../scripts/motion';
+  initReveal();
+</script>

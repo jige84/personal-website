@@ -1,0 +1,80 @@
+{
+  "id": "CHG-008-list-sidebar-aigc-categories",
+  "title": "列表页左侧筛选栏与 AIGC 分类分区",
+  "tier": "strict",
+  "status": "ready_for_review",
+  "owner": "Owner",
+  "riskLevel": "medium",
+  "approval": {
+    "statusOwner": "Owner",
+    "statusChangedAt": "2026-12-20",
+    "basisPath": "summary.md",
+    "acceptance": {
+      "approver": "项目负责人",
+      "approvedAt": "2026-12-20",
+      "evidencePath": "acceptance.md"
+    },
+    "release": {
+      "approver": null,
+      "approvedAt": null,
+      "evidencePath": null
+    },
+    "waivers": []
+  },
+  "verification": {
+    "commands": [
+      {
+        "name": "unit-test",
+        "command": "npm test",
+        "executedAt": "2026-12-20",
+        "exitCode": 0,
+        "outputSha256": "4f9a5bd63727bcca1e6ee1d60b0bb351e5997d8f64b83670e9e393d4bd3ec96c",
+        "outputPath": "evidence/test-output.txt"
+      },
+      {
+        "name": "astro-check",
+        "command": "npx astro check",
+        "executedAt": "2026-12-20",
+        "exitCode": 0,
+        "outputSha256": "36aa701f48dd889ee7fb7bc20369d717f2be7e938a937ca75e1e0f54f77dceb8",
+        "outputPath": "evidence/check-output.txt"
+      },
+      {
+        "name": "build",
+        "command": "npm run build",
+        "executedAt": "2026-12-20",
+        "exitCode": 0,
+        "outputSha256": "e15e3286290fd5285d6c4728bf9a3071d709e8c7d5887c6ea26e2f815956a952",
+        "outputPath": "evidence/build-output.txt"
+      }
+    ]
+  },
+  "evidence": [
+    "evidence/test-output.txt",
+    "evidence/check-output.txt",
+    "evidence/build-output.txt",
+    "evidence/browser-check.txt",
+    "evidence/rollback-check.txt",
+    "evidence/security/secrets-scan.txt",
+    "evidence/security/deps-audit.txt",
+    "evidence/security/permission-matrix.md",
+    "evidence/security/data-leak-check.md"
+  ],
+  "security": {
+    "sensitiveDataChecked": true,
+    "permissionChecked": true,
+    "evidencePath": "evidence/security/data-leak-check.md"
+  },
+  "cost": {
+    "modelCalls": 1,
+    "wallClockMinutes": 35,
+    "measurementSource": "本会话墙钟约 35 分钟，含侧边栏改版、AIGC 分类、浏览器核验与治理归档",
+    "inputTokens": null,
+    "outputTokens": null
+  },
+  "rollback": {
+    "planPath": "rollback.md",
+    "verifiedAt": "2026-12-20",
+    "verificationEvidencePath": "evidence/rollback-check.txt"
+  }
+}

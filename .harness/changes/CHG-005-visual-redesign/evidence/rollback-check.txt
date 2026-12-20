@@ -1,0 +1,8 @@
+回滚核对 2026-12-20
+回滚步骤保持可执行：用 Git 恢复布局、样式、动效脚本和 gsap 依赖后重新构建。
+本核对未实际回退工作区，因为当前变更尚未发布。
+核对依据：
+- `rollback.md` 已写明触发条件、步骤和验证路径。
+- 公开路由未改，回滚后仍可用 `/`、`/medical/`、`/aigc/`、`/apps/` 和详情页验证。
+- 视频白名单与筛选脚本未改播放/过滤协议，回滚不会留下半套接口。
+若需整变更回滚：恢复 BaseLayout、views、styles、motion 脚本、package.json 与 lockfile 后执行 `npm install` 和 `npm run build`。

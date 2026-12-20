@@ -1,0 +1,11 @@
+浏览器核对 2026-12-19
+公开开发服 http://127.0.0.1:4323/medical/dialysis-fluid-education/
+未填 BV 号时，点击播放后加载本地 /videos/dialysis-fluid-education.mp4。
+临时填入 BV1B7411m7LV 与平台首页链接后：
+- iframe 地址为 https://player.bilibili.com/player.html?bvid=BV1B7411m7LV&autoplay=0&danmaku=0
+- 出现「在 B 站打开」「去抖音观看」「去小红书观看」
+- 英文页出现对应英文跳转文案
+核验后已恢复作品原稿，公开页不再显示测试 BV 号。
+管理端 http://127.0.0.1:4322/ 登录后，dialysis-fluid-education 编辑页可见 B 站 BV 号、抖音链接、小红书链接。
+非法 BV 号保存返回 400。未登录 /api/works 返回 401。
+首页、医学列表、讲义详情、简历页可打开。

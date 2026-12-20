@@ -7,17 +7,66 @@ import type { Lang } from '../utils/works';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const copy = t(lang);
-const hasChannel = Boolean(siteConfig.email || siteConfig.github || siteConfig.extraLinks.length);
+const hasChannel = Boolean(siteConfig.email || siteConfig.github || siteConfig.extraLinks.length || siteConfig.wechatQr);
 ---
-<BaseLayout lang={lang} title={copy.contact} description={copy.contact}>
-  <h1 class="mb-6 text-4xl font-semibold">{copy.contact}</h1>
-  <div class="max-w-3xl space-y-4 text-[var(--text-soft)]">
+<BaseLayout lang={lang} title={copy.contact} description={copy.contact} theme="default">
+  <header class="page-head" data-reveal>
+    <p class="kicker">{copy.contact}</p>
+    <h1 class="page-title">{lang === 'en' ? 'Write if the work is useful.' : '如果这些作品有用，欢迎写信。'}</h1>
     <p>{lang === 'en' ? 'For professional exchange, education collaboration, or product discussion.' : '欢迎专业交流、教学合作与产品讨论。'}</p>
-    {siteConfig.email && <p>Email: <a class="text-[var(--accent)]" href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a></p>}
-    {siteConfig.github && <p>GitHub: <a class="text-[var(--accent)]" href={siteConfig.github}>{siteConfig.github}</a></p>}
-    {siteConfig.extraLinks.map((link) => (
-      <p><a class="text-[var(--accent)]" href={link.href}>{lang === 'en' ? link.labelEn : link.label}</a></p>
-    ))}
+    <p>{copy.notesContact}</p>
+  </header>
+  <div class="contact-card" data-reveal>
+    {siteConfig.email && (
+      <>
+        <p>
+          <a class="contact-mail" href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+        </p>
+        <p class="copy-mail">
+          <button class="btn btn--ghost" type="button" data-copy-email={siteConfig.email} data-copied={copy.copied}>
+            {copy.copyEmail}
+          </button>
+        </p>
+      </>
+    )}
+    {(siteConfig.github || siteConfig.extraLinks.length > 0) && (
+      <p class="contact-links">
+        {siteConfig.github && (
+          <a class="contact-icon" href={siteConfig.github} aria-label="GitHub">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M12 2C6.48 2 2 6.58 2 12.26c0 4.52 2.87 8.35 6.84 9.71.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.86.09-.67.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.9-1.32 2.74-1.05 2.74-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.04 10.04 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"></path>
+            </svg>
+            <span>GitHub</span>
+          </a>
+        )}
+        {siteConfig.extraLinks.map((link) => (
+          <a class="contact-icon" href={link.href}>{lang === 'en' ? link.labelEn : link.label}</a>
+        ))}
+      </p>
+    )}
+    {siteConfig.wechatQr && (
+      <div class="contact-wechat">
+        <h2>{copy.wechat}</h2>
+        <img src={siteConfig.wechatQr} alt={copy.wechatQrAlt} width="801" height="1024" />
+        <p>{copy.wechatHint}</p>
+      </div>
+    )}
     {!hasChannel && <p>{copy.contactPending}</p>}
   </div>
 </BaseLayout>
+<script>
+  import { initReveal } from '../scripts/motion';
+  initReveal();
+  const button = document.querySelector('[data-copy-email]');
+  button?.addEventListener('click', async () => {
+    const email = button.getAttribute('data-copy-email');
+    const copied = button.getAttribute('data-copied') ?? '';
+    if (!email) return;
+    try {
+      await navigator.clipboard.writeText(email);
+      button.textContent = copied;
+    } catch {
+      window.location.href = `mailto:${email}`;
+    }
+  });
+</script>

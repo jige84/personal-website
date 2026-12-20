@@ -24,6 +24,9 @@ export interface WorkFrontmatter {
   mediaType: 'document' | 'video' | 'image' | 'gallery' | 'app';
   fileUrl?: string;
   videoUrl?: string;
+  bilibiliBv?: string;
+  douyinUrl?: string;
+  xiaohongshuUrl?: string;
   previewImages?: string[];
   techStack?: string[];
   medicalScene?: boolean;
@@ -95,7 +98,24 @@ export function needsDisclaimer(work: WorkFrontmatter): boolean {
 }
 
 export function canDownload(work: WorkFrontmatter): boolean {
+  if (work.category === 'medical' && work.mediaType === 'document') return false;
   return Boolean(work.allowDownload && work.fileUrl);
+}
+
+export function showsDocumentFile(work: WorkFrontmatter): boolean {
+  return work.mediaType === 'document' && Boolean(work.fileUrl) && work.category !== 'medical';
+}
+
+export function showsNotesRequest(work: WorkFrontmatter): boolean {
+  return work.category === 'medical' && work.mediaType === 'document';
+}
+
+export function isMedicalTextWork(work: Pick<WorkFrontmatter, 'category' | 'mediaType'>): boolean {
+  return work.category === 'medical' && work.mediaType === 'document';
+}
+
+export function contactPath(lang: Lang): string {
+  return lang === 'en' ? '/en/contact/' : '/contact/';
 }
 
 export function uniqueTags(works: WorkRecord[]): string[] {
@@ -106,6 +126,28 @@ export function uniqueYears(works: WorkRecord[]): number[] {
   return [...new Set(works.map((work) => work.year))].sort((a, b) => b - a);
 }
 
-export function uniqueSubCategories(works: WorkRecord[]): string[] {
+export function uniqueSubCategories(works: Pick<WorkRecord, 'subCategory'>[]): string[] {
   return [...new Set(works.map((work) => work.subCategory))];
+}
+
+export const AIGC_SUBCATEGORY_ORDER = ['videos', 'images', 'assets', 'shorts'] as const;
+
+export function orderedSubCategories(
+  works: Pick<WorkRecord, 'subCategory'>[],
+  preferred: readonly string[] = [],
+): string[] {
+  const present = uniqueSubCategories(works);
+  const ordered = preferred.filter((key) => present.includes(key));
+  const rest = present.filter((key) => !ordered.includes(key)).sort();
+  return [...ordered, ...rest];
+}
+
+export function groupWorksBySubCategory<T extends Pick<WorkRecord, 'subCategory'>>(
+  works: T[],
+  preferred: readonly string[] = [],
+): { subCategory: string; works: T[] }[] {
+  return orderedSubCategories(works, preferred).map((subCategory) => ({
+    subCategory,
+    works: works.filter((work) => work.subCategory === subCategory),
+  }));
 }

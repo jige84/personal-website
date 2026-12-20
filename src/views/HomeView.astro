@@ -1,82 +1,227 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import WorkCard from '../components/WorkCard.astro';
+import HemodialysisFeature from '../components/HemodialysisFeature.astro';
+import WorkCover from '../components/WorkCover.astro';
 import { siteConfig } from '../config/site';
 import { t } from '../i18n/ui';
+import { hemodialysisShowcaseCopy, isHemodialysisShowcase } from '../utils/hemodialysisShowcase';
+import { HERO_WINDOW_SIZE, hasHeroCover } from '../utils/heroCarousel';
 import { loadPublishedWorks } from '../utils/loadWorks';
 import type { Lang } from '../utils/works';
-import { listPath } from '../utils/works';
+import { listPath, localizedDescription, localizedTitle, workPath } from '../utils/works';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const copy = t(lang);
 const works = await loadPublishedWorks();
-const featured = works.filter((work) => work.featured).slice(0, 6);
-const latest = works.slice(0, 6);
-const title = lang === 'en' ? `${siteConfig.nameEn} · Home` : `${siteConfig.name} · 首页`;
+const flagship = works.find(isHemodialysisShowcase);
+const flagshipCopy = hemodialysisShowcaseCopy(lang);
+const remainingWorks = works.filter((work) => work !== flagship);
+const featured = remainingWorks.filter((work) => work.featured);
+const showcase = (featured.length >= 3 ? featured : remainingWorks).slice(0, 5);
+const heroPool = remainingWorks.filter((work) => hasHeroCover(work.cover));
+const heroCount = heroPool.length;
+const heroWindowSize = Math.min(HERO_WINDOW_SIZE, Math.max(heroCount, 1));
+const heroCountLabel = String(heroWindowSize).padStart(2, '0');
+const brand = lang === 'en' ? siteConfig.brandEn : siteConfig.brand;
+const title = brand;
 const description = lang === 'en' ? siteConfig.taglineEn : siteConfig.tagline;
+const heroIdentity = lang === 'en'
+  ? 'Physician · Blood purification and medical education'
+  : '医生 · 血液净化与医学教育方向';
+const collections = [
+  {
+    key: 'medical',
+    no: '01',
+    href: listPath('medical', lang),
+    title: copy.medical,
+    text: lang === 'en' ? 'Handouts and guideline readings.' : '讲义与指南解读。',
+    count: works.filter((work) => work.category === 'medical' && work.mediaType === 'document').length,
+  },
+  {
+    key: 'aigc',
+    no: '02',
+    href: listPath('aigc', lang),
+    title: copy.aigc,
+    text: lang === 'en' ? 'Education videos, images, and production assets.' : '宣教视频、图像与制作资产。',
+    count: works.filter((work) => work.category === 'aigc').length,
+  },
+  {
+    key: 'apps',
+    no: '03',
+    href: listPath('apps', lang),
+    title: copy.apps,
+    text: lang === 'en' ? 'Clinical systems and bedside tools.' : '临床系统与床旁工具。',
+    count: works.filter((work) => work.category === 'apps').length,
+  },
+];
 ---
-<BaseLayout lang={lang} title={title} description={description}>
-  <section class="mb-16 grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-center">
-    <div class="space-y-5">
-      <p class="text-sm text-[var(--accent)]">{lang === 'en' ? siteConfig.identityEn : siteConfig.identity}</p>
-      <h1 class="text-5xl font-semibold tracking-tight">{lang === 'en' ? siteConfig.nameEn : siteConfig.name}</h1>
-      <p class="max-w-xl text-lg text-[var(--text-soft)]">{description}</p>
-      <div class="flex flex-wrap gap-3">
-        <a class="rounded-full bg-[var(--accent)] px-5 py-2 text-white" href={listPath('medical', lang)}>{copy.medical}</a>
-        <a class="rounded-full border border-[var(--line)] px-5 py-2" href={listPath('aigc', lang)}>{copy.aigc}</a>
-        <a class="rounded-full border border-[var(--line)] px-5 py-2" href={listPath('apps', lang)}>{copy.apps}</a>
+<BaseLayout lang={lang} title={title} description={description} home theme="home">
+  <section class="home-hero" data-hero>
+    <div class="home-hero__orbs" aria-hidden="true">
+      <span class="home-hero__orb home-hero__orb--a"></span>
+      <span class="home-hero__orb home-hero__orb--b"></span>
+      <span class="home-hero__orb home-hero__orb--c"></span>
+      <span class="home-hero__noise"></span>
+    </div>
+    <div class="home-hero__grid">
+      <div class="home-hero__copy">
+        <p class="kicker" data-hero-fade>{heroIdentity}</p>
+        <h1 class="display">
+          {(lang === 'en' ? siteConfig.heroEn : siteConfig.heroZh).split('\n').map((line) => (
+            <span class="hero-line"><span>{line}</span></span>
+          ))}
+        </h1>
+        <p class="lede" data-hero-fade>{description}</p>
+        <div class="home-hero__actions" data-hero-fade>
+          <a class="btn btn--solid" href={flagship ? workPath(flagship, lang) : listPath('medical', lang)}>
+            {flagship ? flagshipCopy.action : copy.viewWorks}
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </a>
+          <a class="btn btn--ghost" href={listPath(flagship ? 'medical' : 'apps', lang)}>
+            {flagship ? copy.viewWorks : copy.apps}
+          </a>
+        </div>
       </div>
+      {heroPool.length > 0 && (
+        <div class="hero-stage" data-hero-stage data-hero-window={Array.from({ length: heroWindowSize }, (_, index) => index).join(',')}>
+          {heroPool.map((work, index) => (
+            <a
+              class:list={['hero-slide', index === 0 && 'is-active']}
+              href={workPath(work, lang)}
+              data-hero-slide
+              aria-label={localizedTitle(work, lang)}
+              aria-hidden={index === 0 ? undefined : 'true'}
+              tabindex={index === 0 ? undefined : -1}
+            >
+              <WorkCover work={work} lang={lang} eager={index === 0} />
+            </a>
+          ))}
+          <div class="hero-slide__meta" data-hero-caption>
+            <span class="hero-slide__no" data-hero-caption-no>01 / {heroCountLabel}</span>
+            <strong data-hero-caption-title>{localizedTitle(heroPool[0], lang)}</strong>
+          </div>
+          {heroWindowSize > 1 && (
+            <div class="hero-dots" data-hero-dots>
+              {Array.from({ length: heroWindowSize }, (_, index) => (
+                <button
+                  type="button"
+                  class:list={['hero-dot', index === 0 && 'is-active']}
+                  data-hero-dot={String(index)}
+                  aria-label={localizedTitle(heroPool[index], lang)}
+                ></button>
+              ))}
+            </div>
+          )}
+          <script is:inline define:vars={{ heroCount, heroWindowSize, heroWindowMax: HERO_WINDOW_SIZE }}>
+            (function () {
+              var stage = document.currentScript && document.currentScript.parentElement;
+              if (!stage || heroCount < 1) return;
+              var now = new Date();
+              var day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+              var start = heroCount <= heroWindowMax ? 0 : ((day * heroWindowMax) % heroCount + heroCount) % heroCount;
+              var size = Math.min(heroWindowSize, heroCount);
+              var indexes = [];
+              for (var i = 0; i < size; i += 1) indexes.push((start + i) % heroCount);
+              stage.setAttribute('data-hero-window', indexes.join(','));
+              var slides = stage.querySelectorAll('[data-hero-slide]');
+              var dots = stage.querySelectorAll('[data-hero-dot]');
+              slides.forEach(function (slide, index) {
+                var on = index === indexes[0];
+                slide.classList.toggle('is-active', on);
+                if (on) {
+                  slide.removeAttribute('aria-hidden');
+                  slide.removeAttribute('tabindex');
+                  var img = slide.querySelector('img');
+                  if (img) img.loading = 'eager';
+                } else {
+                  slide.setAttribute('aria-hidden', 'true');
+                  slide.setAttribute('tabindex', '-1');
+                }
+              });
+              dots.forEach(function (dot, index) {
+                var slide = slides[indexes[index]];
+                dot.classList.toggle('is-active', index === 0);
+                if (slide) dot.setAttribute('aria-label', slide.getAttribute('aria-label') || '');
+              });
+              var no = stage.querySelector('[data-hero-caption-no]');
+              var title = stage.querySelector('[data-hero-caption-title]');
+              var current = slides[indexes[0]];
+              if (no) no.textContent = '01 / ' + String(size).padStart(2, '0');
+              if (title && current) title.textContent = current.getAttribute('aria-label') || '';
+            })();
+          </script>
+        </div>
+      )}
     </div>
-    <div class="flex items-center gap-5 rounded-[2rem] bg-[var(--bg-soft)] p-8 text-[var(--text-soft)]">
-      <img src={siteConfig.photo} alt={lang === 'en' ? siteConfig.nameEn : siteConfig.name} class="h-24 w-24 rounded-full object-cover" />
-      <p>{lang === 'en' ? 'Works are grouped by purpose. Tags keep methods searchable across sections.' : '作品按用途归入三大板块，制作方法通过标签交叉查找。'}</p>
-    </div>
-  </section>
-
-  <section class="mb-16 grid gap-4 md:grid-cols-3">
-    <a class="rounded-3xl bg-[var(--bg-soft)] p-6" href={listPath('medical', lang)}>
-      <h2 class="mb-2 text-xl font-semibold">{copy.medical}</h2>
-      <p class="text-sm text-[var(--text-soft)]">{lang === 'en' ? 'Handouts, notes, videos, and posters.' : '讲义、解读、宣教视频与展板。'}</p>
+    <a class="scroll-hint" href={flagship ? '#flagship' : '#collections'} data-hero-fade>
+      <span>{copy.scrollDown}</span>
+      <i></i>
     </a>
-    <a class="rounded-3xl bg-[var(--bg-soft)] p-6" href={listPath('aigc', lang)}>
-      <h2 class="mb-2 text-xl font-semibold">{copy.aigc}</h2>
-      <p class="text-sm text-[var(--text-soft)]">{lang === 'en' ? 'Images, videos, and production assets.' : '图像、短片与制作资产。'}</p>
-    </a>
-    <a class="rounded-3xl bg-[var(--bg-soft)] p-6" href={listPath('apps', lang)}>
-      <h2 class="mb-2 text-xl font-semibold">{copy.apps}</h2>
-      <p class="text-sm text-[var(--text-soft)]">{lang === 'en' ? 'Clinical systems and self-built tools.' : '临床系统与自研工具。'}</p>
-    </a>
   </section>
 
-  <section class="mb-16">
-    <h2 class="mb-6 text-3xl font-semibold">{copy.featured}</h2>
-    <div class="grid gap-6 md:grid-cols-3">
-      {featured.map((work) => <WorkCard work={work} lang={lang} />)}
+  {flagship && <HemodialysisFeature work={flagship} lang={lang} />}
+
+  <section class="home-section home-wrap" id="collections">
+    <h2>{copy.browse}</h2>
+    <div class="collection-grid">
+      {collections.map((item) => (
+        <a class={`collection-card collection-card--${item.key}`} href={item.href} data-collection>
+          {item.key === 'medical' && (
+            <svg class="collection-card__ecg" viewBox="0 0 320 48" aria-hidden="true">
+              <path d="M0 24h48l10-16 12 32 14-28 10 12h226" fill="none" stroke="rgba(186,217,230,0.9)" stroke-width="2"></path>
+            </svg>
+          )}
+          <div class="collection-card__meta">
+            <span>{item.no}</span>
+            <span>{item.count} {copy.workCount}</span>
+          </div>
+          <strong>{item.title}</strong>
+          <p>{item.text}</p>
+          <span class="collection-card__go">{copy.enter} →</span>
+        </a>
+      ))}
     </div>
   </section>
 
-  <section class="mb-16">
-    <h2 class="mb-6 text-3xl font-semibold">{copy.latest}</h2>
-    <div class="grid gap-6 md:grid-cols-3">
-      {latest.map((work) => <WorkCard work={work} lang={lang} />)}
-    </div>
-  </section>
+  {showcase.length > 0 && (
+    <section class="featured-pin" data-featured>
+      <div class="featured-pin__head">
+        <h2 class="display" style="font-size:clamp(28px,4vw,48px)">{copy.featured}</h2>
+      </div>
+      <div class="featured-pin__stage">
+        <button class="featured-nav featured-nav--prev" type="button" data-featured-prev aria-label={copy.featuredPrev}>
+          <span aria-hidden="true">&lt;</span>
+        </button>
+        <div class="featured-track" data-featured-track>
+          {showcase.map((work, index) => (
+            <a class="featured-slide" href={workPath(work, lang)}>
+              <WorkCover work={work} lang={lang} />
+              <div class="featured-slide__body">
+                <span class="featured-slide__no">{String(index + 1).padStart(2, '0')}</span>
+                <h3>{localizedTitle(work, lang)}</h3>
+                <p>{localizedDescription(work, lang)}</p>
+                {work.aiGenerated && <span class="chip chip--ai">{copy.aiGenerated}</span>}
+              </div>
+            </a>
+          ))}
+        </div>
+        <button class="featured-nav featured-nav--next" type="button" data-featured-next aria-label={copy.featuredNext}>
+          <span aria-hidden="true">&gt;</span>
+        </button>
+      </div>
+    </section>
+  )}
 
-  <section class="mb-16">
-    <h2 class="mb-6 text-3xl font-semibold">{copy.abilities}</h2>
-    <div class="grid gap-4 md:grid-cols-4">
-      {copy.abilitiesItems.map((item) => <div class="rounded-3xl border border-[var(--line)] p-5">{item}</div>)}
-    </div>
-  </section>
-
-  <section class="mb-16">
-    <h2 class="mb-4 text-3xl font-semibold">{copy.experience}</h2>
-    <p class="max-w-3xl text-[var(--text-soft)]">{copy.experienceText}</p>
-  </section>
-
-  <section>
-    <h2 class="mb-4 text-3xl font-semibold">{copy.contact}</h2>
-    <a class="text-[var(--accent)]" href={lang === 'en' ? '/en/contact/' : '/contact/'}>{copy.contact}</a>
+  <section class="home-contact" data-reveal>
+    <h2 class="display">{copy.contact}</h2>
+    <p class="lede">{lang === 'en' ? 'Write if the work is useful.' : '如果这些作品有用，欢迎写信。'}</p>
+    <a class="btn" href={lang === 'en' ? '/en/contact/' : '/contact/'}>{copy.contact}</a>
   </section>
 </BaseLayout>
+<script>
+  import { initHomeMotion } from '../scripts/motion';
+  initHomeMotion();
+</script>

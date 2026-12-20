@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>内容管理 · 任计阁</title>
+    <link rel="stylesheet" href="/admin.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="top">
+        <div>
+          <p class="eyebrow">仅本机负责人使用</p>
+          <h1>网站内容管理</h1>
+        </div>
+        <button id="logoutBtn" class="ghost" hidden>退出</button>
+      </header>
+
+      <section id="loginPanel" class="card">
+        <h2>登录</h2>
+        <p>管理透析宣教、讲义、课件、视频和站点资料。公开访问者不能进入这里。</p>
+        <form id="loginForm">
+          <label>管理密码 <input id="password" type="password" autocomplete="current-password" required /></label>
+          <button type="submit">进入管理端</button>
+        </form>
+        <p id="loginError" class="error" hidden></p>
+      </section>
+
+      <section id="appPanel" hidden>
+        <nav class="tabs">
+          <button data-tab="works" class="tab active">作品内容</button>
+          <button data-tab="dialysis" class="tab">透析内容更换</button>
+          <button data-tab="site" class="tab">站点资料</button>
+        </nav>
+
+        <section id="worksTab" class="card">
+          <div class="toolbar">
+            <input id="searchInput" placeholder="搜索标题、slug 或标签" />
+            <select id="statusFilter">
+              <option value="">全部状态</option>
+              <option value="published">已发布</option>
+              <option value="draft">草稿</option>
+              <option value="hidden">隐藏</option>
+            </select>
+            <button id="newWorkBtn">新建作品</button>
+            <button id="rebuildBtn" class="ghost">重新构建公开站</button>
+          </div>
+          <div id="workList" class="list"></div>
+        </section>
+
+        <section id="editorPanel" class="card" hidden>
+          <h2 id="editorTitle">编辑作品</h2>
+          <form id="workForm" class="grid">
+            <label>slug <input name="slug" required /></label>
+            <label>中文标题 <input name="title" required /></label>
+            <label>英文标题 <input name="titleEn" required /></label>
+            <label>分类
+              <select name="category">
+                <option value="medical">医学专业作品</option>
+                <option value="aigc">AIGC 创作</option>
+                <option value="apps">应用与产品</option>
+              </select>
+            </label>
+            <label>二级分类 <input name="subCategory" required /></label>
+            <label>类型
+              <select name="kind">
+                <option value="resource">资料</option>
+                <option value="project">项目</option>
+              </select>
+            </label>
+            <label class="wide">中文简介 <textarea name="description" required></textarea></label>
+            <label class="wide">英文简介 <textarea name="descriptionEn" required></textarea></label>
+            <label>封面路径 <input name="cover" /></label>
+            <label>标签 <input name="tags" placeholder="血液透析, 宣教" /></label>
+            <label>年份 <input name="year" type="number" /></label>
+            <label>状态
+              <select name="status">
+                <option value="draft">草稿</option>
+                <option value="published">已发布</option>
+                <option value="hidden">隐藏</option>
+              </select>
+            </label>
+            <label>受众
+              <select name="audience">
+                <option value="professional">专业</option>
+                <option value="public">公众</option>
+              </select>
+            </label>
+            <label>媒体类型
+              <select name="mediaType">
+                <option value="document">文档</option>
+                <option value="video">视频</option>
+                <option value="image">图片</option>
+                <option value="gallery">画廊</option>
+                <option value="app">应用</option>
+              </select>
+            </label>
+            <label>文件路径 <input name="fileUrl" /></label>
+            <label>本地视频路径（过渡） <input name="videoUrl" placeholder="仅在尚未填写 BV 号时使用" /></label>
+            <label>B 站 BV 号 <input name="bilibiliBv" placeholder="BV1xx411c7mD" /></label>
+            <label>抖音链接 <input name="douyinUrl" placeholder="https://v.douyin.com/..." /></label>
+            <label>小红书链接 <input name="xiaohongshuUrl" placeholder="https://www.xiaohongshu.com/..." /></label>
+            <label class="wide">出处 <input name="source" /></label>
+            <label class="wide">版权 <input name="copyright" /></label>
+            <label class="wide">画廊图片，每行一个路径 <textarea name="previewImages"></textarea></label>
+            <label class="wide">正文 <textarea name="body" rows="6"></textarea></label>
+            <label class="check"><input name="featured" type="checkbox" /> 精选</label>
+            <label class="check"><input name="aiGenerated" type="checkbox" /> 含 AI 生成内容</label>
+            <label class="check"><input name="allowDownload" type="checkbox" /> 允许下载</label>
+            <label class="check"><input name="medicalScene" type="checkbox" /> 医疗场景</label>
+            <label class="wide check"><input name="complianceConfirmed" type="checkbox" /> 发布前已核对 C1–C7：无患者信息、无医院名称与行政职务、无指南原文、AI/受众标识正确、无导诊导流</label>
+            <div class="wide uploads">
+              <label>更换封面 <input id="coverFile" type="file" accept=".webp,.jpg,.jpeg,.png" /></label>
+              <label>更换讲义/文档 <input id="docFile" type="file" accept=".pdf" /></label>
+              <label>更换本地过渡视频 <input id="videoFile" type="file" accept=".mp4" /></label>
+              <label>追加画廊图片 <input id="galleryFile" type="file" accept=".webp,.jpg,.jpeg,.png" /></label>
+            </div>
+            <div class="wide actions">
+              <button type="submit">保存并构建</button>
+              <button type="button" id="cancelEditBtn" class="ghost">返回列表</button>
+            </div>
+          </form>
+          <p id="editorMessage" class="hint"></p>
+        </section>
+
+        <section id="siteTab" class="card" hidden>
+          <h2>站点资料</h2>
+          <form id="siteForm" class="grid">
+            <label>联系邮箱 <input name="email" /></label>
+            <label>GitHub <input name="github" /></label>
+            <label>头像路径 <input name="photo" /></label>
+            <label>简历 PDF 路径 <input name="resumePdf" /></label>
+            <label>更换头像 <input id="avatarFile" type="file" accept=".webp,.jpg,.jpeg,.png" /></label>
+            <label>更换简历 PDF <input id="resumeFile" type="file" accept=".pdf" /></label>
+            <div class="wide actions">
+              <button type="submit">保存站点资料并构建</button>
+            </div>
+          </form>
+          <p id="siteMessage" class="hint"></p>
+        </section>
+      </section>
+    </main>
+    <script type="module" src="/admin.js"></script>
+  </body>
+</html>

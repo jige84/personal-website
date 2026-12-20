@@ -1,0 +1,30 @@
+浏览器核对 2026-12-20
+预览地址: http://127.0.0.1:4325/
+视口: 桌面默认宽度，移动端 390x844
+
+AIGC 列表
+- `/aigc/` 出现「宣教视频」栏，共 4 个播放窗口。
+- 四条标题分别为：透析日进门那几分钟，护士都在核对这些事；血磷老是超标？透析控磷目标与日常办法；肾脏不只排毒排水，还管造血：一次讲清肾性贫血；百分之五 MV 横屏。
+- 每条显示科普受众、AI 生成内容、「查看作品」和「在 B 站打开」。
+- 点击第一条封面后，iframe 为 `https://player.bilibili.com/player.html?bvid=BV1yVUpzkEMv&autoplay=0&danmaku=0`。
+- 作品计数为 6 件，下方网格只保留资产库和肾脏日图像，不再重复列出视频卡片。
+- `/en/aigc/` 同样展示 Education videos 栏和 4 条视频。
+- 390 宽时宣教视频改为单列，筛选仍可用。
+
+医学列表
+- `/medical/` 计数为 24 件作品，无宣教视频展示区。
+- 分类筛选只剩「指南与共识解读」和「教学讲义 / 课件」。
+- 搜索「百分之五」结果为 0 件；搜索「高磷」保留 2 篇讲义。
+- `/en/medical/` 同步只展示文字作品，计数 24 works。
+- 课件预览 `ccb-slides`、`catheter-consensus-slides` 和展板 `edu-poster-series` 不再出现在医学列表，详情地址仍返回 200。
+
+详情与重定向
+- 打开 `/medical/dialysis-fluid-education/` 后转到 `/aigc/dialysis-fluid-education/`。
+- 详情页显示 AI 标识、科普受众和免责声明，无下载入口，返回列表指向 `/aigc/`。
+- `/medical/edu-ep01-hyperphosphatemia/`、`/medical/dialysis-day-checkin/`、`/medical/renal-anemia-explainer/`、`/en/medical/dialysis-fluid-education/` 均 301 到对应 AIGC 详情。
+
+回归
+- 首页医学入口显示 24 件作品，AIGC 入口显示 6 件作品。
+- 首页精选中的 4 条视频链接到 `/aigc/{slug}/`。
+- `/apps/` 返回 200。
+- 公开页正文未出现医院名称。
