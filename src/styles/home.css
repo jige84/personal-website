@@ -120,26 +120,6 @@ body[data-theme="home"] .site-header {
   white-space: nowrap;
 }
 
-.home-hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 40px;
-}
-
-.home-hero .btn--solid {
-  background: #f4efe8;
-  color: #12141b;
-}
-
-.home-hero .btn--solid:hover {
-  background: #fff;
-}
-
-.home-hero .btn--ghost {
-  color: #f4efe8;
-}
-
 .hero-stage {
   position: relative;
   min-height: 56vh;

@@ -4,7 +4,7 @@ import HemodialysisFeature from '../components/HemodialysisFeature.astro';
 import WorkCover from '../components/WorkCover.astro';
 import { siteConfig } from '../config/site';
 import { t } from '../i18n/ui';
-import { hemodialysisShowcaseCopy, isHemodialysisShowcase } from '../utils/hemodialysisShowcase';
+import { isHemodialysisShowcase } from '../utils/hemodialysisShowcase';
 import { HERO_WINDOW_SIZE, hasHeroCover } from '../utils/heroCarousel';
 import { loadPublishedWorks } from '../utils/loadWorks';
 import type { Lang } from '../utils/works';
@@ -15,7 +15,6 @@ const { lang } = Astro.props;
 const copy = t(lang);
 const works = await loadPublishedWorks();
 const flagship = works.find(isHemodialysisShowcase);
-const flagshipCopy = hemodialysisShowcaseCopy(lang);
 const remainingWorks = works.filter((work) => work !== flagship);
 const featured = remainingWorks.filter((work) => work.featured);
 const showcase = (featured.length >= 3 ? featured : remainingWorks).slice(0, 5);
@@ -73,17 +72,6 @@ const collections = [
           ))}
         </h1>
         <p class="lede" data-hero-fade>{description}</p>
-        <div class="home-hero__actions" data-hero-fade>
-          <a class="btn btn--solid" href={flagship ? workPath(flagship, lang) : listPath('medical', lang)}>
-            {flagship ? flagshipCopy.action : copy.viewWorks}
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
-            </svg>
-          </a>
-          <a class="btn btn--ghost" href={listPath(flagship ? 'medical' : 'apps', lang)}>
-            {flagship ? copy.viewWorks : copy.apps}
-          </a>
-        </div>
       </div>
       {heroPool.length > 0 && (
         <div class="hero-stage" data-hero-stage data-hero-window={Array.from({ length: heroWindowSize }, (_, index) => index).join(',')}>

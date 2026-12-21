@@ -48,17 +48,6 @@
     line-height: 1.7;
   }
 
-  .home-hero__actions {
-    display: grid;
-    gap: 10px;
-    margin-top: 24px;
-  }
-
-  .home-hero__actions .btn {
-    box-sizing: border-box;
-    width: 100%;
-  }
-
   .hero-stage {
     position: relative;
     inset: auto;

@@ -8,20 +8,27 @@ import type { Lang, WorkRecord } from '../utils/works';
 interface Props { work: WorkRecord; lang: Lang }
 const { work, lang } = Astro.props;
 const copy = hemodialysisShowcaseCopy(lang);
-const aiNote = lang === 'en' ? 'AI-assisted presentation' : '展示内容含 AI 辅助';
+const ui = t(lang);
 const modules = lang === 'en'
   ? ['Scheduling', 'Treatment workspace', 'Quality reporting']
   : ['排班与机位', '透析工作台', '质控报表'];
 ---
 <section class="feature" id="flagship" aria-labelledby="flagship-heading">
   <div class="feature__body">
-    <p class="kicker">{copy.label}</p>
+    <div class="feature__meta">
+      <p class="feature__label">{copy.label}</p>
+      {work.aiGenerated && <span class="chip chip--ai">{ui.aiGenerated}</span>}
+    </div>
     <h2 id="flagship-heading">{localizedTitle(work, lang)}</h2>
-    {work.aiGenerated && <span class="chip chip--ai" title={t(lang).aiGenerated}>{aiNote}</span>}
-    <p>{localizedDescription(work, lang)}</p>
-    <ul class="feature__modules">
-      {modules.map((module) => <li>{module}</li>)}
-    </ul>
+    <p class="feature__desc">{localizedDescription(work, lang)}</p>
+    <ol class="feature__modules">
+      {modules.map((module, index) => (
+        <li>
+          <span>{String(index + 1).padStart(2, '0')}</span>
+          {module}
+        </li>
+      ))}
+    </ol>
     <a class="btn" href={workPath(work, lang)}>{copy.caseStudy} <span aria-hidden="true">→</span></a>
   </div>
   <WorkCover work={work} lang={lang} class="feature__image" />
@@ -29,38 +36,74 @@ const modules = lang === 'en'
 
 <style>
   .feature {
+    box-sizing: border-box;
     display: grid;
     align-items: center;
-    gap: clamp(20px, 4vw, 54px);
+    gap: clamp(24px, 4vw, 56px);
     width: min(1240px, calc(100% - 48px));
-    margin: 48px auto 0;
-    padding: clamp(20px, 4vw, 42px);
+    margin: 56px auto 0;
+    padding: clamp(24px, 4vw, 48px);
     border: 1px solid #396461;
-    border-radius: 24px;
-    background: linear-gradient(135deg, #162e36, #12212d);
+    border-radius: 28px;
+    background:
+      radial-gradient(circle at 88% 18%, rgba(121, 231, 207, 0.12), transparent 34%),
+      linear-gradient(135deg, #162e36, #12212d);
     color: #eef9f7;
   }
 
   .feature__body { min-width: 0; }
-  .feature .kicker { color: #a1e8d8; }
-  h2 { margin: 8px 0 12px; font-size: clamp(25px, 3.6vw, 43px); }
-  p { color: #d3e2e6; }
 
-  .feature__modules {
+  .feature__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    align-items: center;
+    gap: 10px 12px;
+    margin-bottom: 16px;
+  }
+
+  .feature__label {
+    margin: 0;
+    color: #a1e8d8;
+    font-size: 13px;
+    font-weight: 560;
+    letter-spacing: 0.16em;
+  }
+
+  h2 {
+    margin: 0 0 16px;
+    font-size: clamp(30px, 4.2vw, 52px);
+    letter-spacing: -0.045em;
+    line-height: 1.08;
+  }
+
+  .feature__desc {
+    margin: 0;
+    max-width: 34rem;
+    color: #d3e2e6;
+    line-height: 1.75;
+  }
+
+  .feature__modules {
+    display: grid;
+    gap: 12px;
+    margin: 24px 0 28px;
     padding: 0;
-    margin: 18px 0 24px;
     list-style: none;
   }
 
-  li {
-    border: 1px solid #547473;
-    border-radius: 999px;
-    padding: 4px 10px;
+  .feature__modules li {
+    display: grid;
+    grid-template-columns: 2.4rem minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
     color: #d5efea;
-    font-size: 13px;
+    font-size: 15px;
+  }
+
+  .feature__modules span {
+    color: #79e7cf;
+    font-size: 12px;
+    letter-spacing: 0.12em;
   }
 
   .feature .btn { background: #d3f7ed; color: #142e31; }
@@ -71,30 +114,36 @@ const modules = lang === 'en'
     width: 100%;
     aspect-ratio: 8 / 5;
     object-fit: cover;
-    border-radius: 16px;
+    border-radius: 18px;
   }
 
   @media (min-width: 800px) {
-    .feature { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); }
+    .feature { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+
+    .feature__modules {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .feature__modules li {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(121, 231, 207, 0.22);
+    }
   }
 
   @media (max-width: 979px) {
     .feature {
-      box-sizing: border-box;
       width: min(1240px, calc(100% - 28px));
-      margin: 8px auto 0;
-      padding: 18px;
-      border-radius: 20px;
+      margin: 12px auto 0;
+      padding: 20px 18px 18px;
+      border-radius: 22px;
     }
 
-    .feature__modules {
-      margin: 14px 0 18px;
-    }
+    h2 { font-size: clamp(26px, 8vw, 34px); }
 
-    li {
-      padding: 3px 8px;
-      font-size: 12px;
-    }
+    .feature__modules { margin: 18px 0 20px; }
 
     .feature .btn {
       box-sizing: border-box;
@@ -102,7 +151,7 @@ const modules = lang === 'en'
     }
 
     .feature :global(.feature__image) {
-      border-radius: 12px;
+      border-radius: 14px;
     }
   }
 </style>

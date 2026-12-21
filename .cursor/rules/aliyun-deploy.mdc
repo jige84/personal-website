@@ -1,0 +1,21 @@
+---
+description: 个人站部署在阿里云轻量服务器 Ubuntu-duwg
+alwaysApply: true
+---
+
+# 生产部署位置
+
+公开站点 `https://douyacai.cn` 部署在阿里云轻量应用服务器。
+
+- 实例：`Ubuntu-duwg`
+- 实例 ID：`f0f0b897365a468789efa7ba834fefb4`
+- 地域：新加坡 `ap-southeast-1`
+- 公网 IP：`8.219.52.93`
+- 内网 IP：`172.19.57.28`
+- 系统：Ubuntu 22.04
+- 站点根目录：`/var/www/ren-personal`
+- Nginx 站点：`/etc/nginx/sites-available/ren-personal`
+- SSH：`root@8.219.52.93`，密钥 `C:\Users\up\.ssh\studyguard_ecs`
+- 本机若开着 Clash/Meta TUN，SSH/SCP 需绑定 `192.168.31.229`
+
+部署时只替换个人站静态文件。不要改 Nginx、HTTPS 证书，也不要改同机的 `https://douyacai.xin` 与 `https://tutor.douyacai.xin`。

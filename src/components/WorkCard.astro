@@ -31,7 +31,6 @@ const flagshipCopy = hemodialysisShowcaseCopy(lang);
   <WorkCover work={work} lang={lang} variant="card" />
   <div class="work-card__body">
     <div class="chip-row">
-      {flagship && <span class="chip flagship-chip">{flagshipCopy.label}</span>}
       <span class="chip">{sub}</span>
       {work.aiGenerated && <span class="chip chip--ai">{copy.aiGenerated}</span>}
     </div>
@@ -45,6 +44,5 @@ const flagshipCopy = hemodialysisShowcaseCopy(lang);
   </div>
 </a>
 <style>
-  .flagship-chip { background: #d7eee8; color: #184a40; }
   .flagship-action { color: #225d55; }
 </style>

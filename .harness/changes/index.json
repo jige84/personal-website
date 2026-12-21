@@ -79,6 +79,14 @@
       "status": "in_progress",
       "owner": "Owner",
       "updatedAt": "2026-12-21"
+    },
+    {
+      "id": "CHG-011-home-cta-flagship",
+      "directory": "CHG-011-home-cta-flagship",
+      "tier": "strict",
+      "status": "accepted",
+      "owner": "Owner",
+      "updatedAt": "2026-12-21"
     }
   ]
 }

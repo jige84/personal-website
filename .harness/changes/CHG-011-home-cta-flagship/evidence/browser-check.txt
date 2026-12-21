@@ -1,0 +1,28 @@
+浏览器核对 2026-12-21
+预览地址: http://127.0.0.1:4325/
+
+/ 390
+- 首屏无「查看血透室管理系统」「查看作品」按钮
+- 页眉显示菜单，无 nav-cta
+- 血透卡片文案为「自研系统」「AI 生成内容」「血透室管理系统」
+- 三项环节为 01 排班与机位、02 透析工作台、03 质控报表
+- 卡片 left 28、width 334
+- 页面无横向滚动
+- 截图: evidence/home-390-hero.png、evidence/home-390-feature.png
+
+/ 1280
+- 页眉无「查看作品」按钮，导航仍在
+- 首屏无行动按钮
+- 血透卡片 left 24、right 1241、width 1217
+- 栏目标题「自研系统」
+- body overflow-x 为 hidden；documentElement.scrollWidth 1273、clientWidth 1265，血透卡片未超出视口
+- 截图: evidence/home-1280-hero.png、evidence/home-1280-feature.png
+
+/en/
+- 无 View works、Flagship project
+- 血透卡片为 Self-built system、Hemodialysis Unit Management System、Read the case study
+
+构建产物 dist
+- dist/index.html 与 dist/en/index.html 不含主打项目、Flagship project、nav-cta、查看作品、View works、查看血透室管理系统
+- 含自研系统 / Self-built system 与案例入口
+- dist/apps/index.html 与 dist/en/apps/index.html 不含主打项目，仍含查看产品案例

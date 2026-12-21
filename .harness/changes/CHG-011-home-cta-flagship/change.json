@@ -1,0 +1,84 @@
+{
+  "id": "CHG-011-home-cta-flagship",
+  "title": "去掉首页与页眉多余按钮，重排血透卡片",
+  "tier": "strict",
+  "status": "accepted",
+  "owner": "Owner",
+  "riskLevel": "low",
+  "approval": {
+    "statusOwner": "项目负责人",
+    "statusChangedAt": "2026-12-21",
+    "basisPath": "acceptance.md",
+    "acceptance": {
+      "approver": "项目负责人",
+      "approvedAt": "2026-12-21",
+      "evidencePath": "acceptance.md"
+    },
+    "release": {
+      "approver": "项目负责人",
+      "approvedAt": "2026-12-21",
+      "evidencePath": "release.md"
+    },
+    "waivers": []
+  },
+  "verification": {
+    "commands": [
+      {
+        "name": "unit-test",
+        "command": "npm test",
+        "executedAt": "2026-12-21",
+        "exitCode": 0,
+        "outputSha256": "945f6b23a55b509278283c571f3cad55b10f42eb3ca206fd7743706d3186ca55",
+        "outputPath": "evidence/test-output.txt"
+      },
+      {
+        "name": "astro-check",
+        "command": "npx astro check",
+        "executedAt": "2026-12-21",
+        "exitCode": 0,
+        "outputSha256": "ba875eca9e9267c68ab8e6ca38f790cfa9bbcab59d04da27e42aada282c35212",
+        "outputPath": "evidence/check-output.txt"
+      },
+      {
+        "name": "build",
+        "command": "npm run build",
+        "executedAt": "2026-12-21",
+        "exitCode": 0,
+        "outputSha256": "4c11e2a837b1a6580e93cce6e9f432a3b597a1f785f687f7d6d79623fd0ca376",
+        "outputPath": "evidence/build-output.txt"
+      }
+    ]
+  },
+  "evidence": [
+    "evidence/test-output.txt",
+    "evidence/check-output.txt",
+    "evidence/build-output.txt",
+    "evidence/browser-check.txt",
+    "evidence/rollback-check.txt",
+    "evidence/home-390-hero.png",
+    "evidence/home-390-feature.png",
+    "evidence/home-1280-hero.png",
+    "evidence/home-1280-feature.png",
+    "evidence/security/secrets-scan.txt",
+    "evidence/security/deps-audit.txt",
+    "evidence/security/permission-matrix.md",
+    "evidence/security/data-leak-check.md"
+  ],
+  "security": {
+    "sensitiveDataChecked": true,
+    "permissionChecked": true,
+    "evidencePath": "evidence/security/data-leak-check.md"
+  },
+  "cost": {
+    "modelCalls": 1,
+    "wallClockMinutes": 25,
+    "measurementSource": "本会话墙钟约 25 分钟，含首页按钮删除、血透卡片重排、桌面与手机核验、构建验证与治理归档",
+    "inputTokens": null,
+    "outputTokens": null
+  },
+  "rollback": {
+    "planPath": "rollback.md",
+    "verifiedAt": "2026-12-21",
+    "verificationEvidencePath": "evidence/rollback-check.txt"
+  }
+}

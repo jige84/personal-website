@@ -1,0 +1,9 @@
+10:07:56 [content] Syncing content
+10:07:56 [content] Synced content
+10:07:56 [types] Generated 386ms
+10:07:56 [check] Getting diagnostics for Astro files in E:\个人网站...
+Result (68 files): 
+- 0 errors
+- 0 warnings
+- 0 hints
+

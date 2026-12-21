@@ -11,6 +11,6 @@ export function isHemodialysisShowcase(work: ShowcaseCandidate): boolean {
 
 export function hemodialysisShowcaseCopy(lang: Lang) {
   return lang === 'en'
-    ? { label: 'Flagship project', action: 'Explore the dialysis workspace', caseStudy: 'Read the case study' }
-    : { label: '主打项目', action: '查看血透室管理系统', caseStudy: '查看产品案例' };
+    ? { label: 'Self-built system', caseStudy: 'Read the case study' }
+    : { label: '自研系统', caseStudy: '查看产品案例' };
 }
