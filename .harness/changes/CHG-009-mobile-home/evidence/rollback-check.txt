@@ -1,0 +1,8 @@
+回滚核对 2026-12-21
+回滚步骤保持可执行：用 Git 恢复 BaseLayout、首页视图、动效脚本、样式文件和血透卡片组件后重新构建。
+本核对未实际回退工作区，因为当前变更尚未发布。
+核对依据：
+- `rollback.md` 已写明触发条件、步骤和验证路径。
+- 回滚后 `/` 与 `/en/` 仍应可打开。
+- 本变更未改播放白名单、下载开关或 Nginx。
+若需整变更回滚：用 Git 恢复 `src/layouts/BaseLayout.astro`、`src/views/HomeView.astro`、`src/scripts/motion.ts`、`src/styles/home.css`、`src/components/HemodialysisFeature.astro`，并只删除本变更新增的 `src/styles/mobile/shell.css` 与 `src/styles/mobile/home.css`。不要删除整个 `src/styles/mobile/`，因为其中还有 CHG-010 的 `pages.css`。若回滚后 `BaseLayout` 仍引入 `pages.css`，应保留该引入。然后执行 `npm run build`。

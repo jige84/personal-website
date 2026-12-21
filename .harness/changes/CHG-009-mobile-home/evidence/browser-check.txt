@@ -1,0 +1,38 @@
+浏览器核对 2026-12-21（验收后修复）
+预览地址: http://127.0.0.1:4326/
+视口: 390x844、360x780、430x932、820x900、1440x900
+
+本地首页 390
+- 标题三行完整：把反复讲解的 / 临床问题 / 做成可以打开的作品；第三行高度 40，未把末字折行
+- 两个按钮纵向排列，未超出屏幕
+- 轮播是文字下方圆角卡片
+- 血透卡片、内容列、首页联系区均为 left 28 / width 334 / right 362，box-sizing 为 border-box
+- 页面 clientWidth 与 scrollWidth 均为 390
+- 精选 is-pinned 为 false，轮播 position 为 relative
+
+本地首页 360
+- clientWidth 与 scrollWidth 均为 360
+- 血透卡片、内容列、联系区均为 width 304，左右对齐
+- 三行标题高度均为 36.9，未溢出
+
+本地首页 430
+- clientWidth 与 scrollWidth 均为 430
+- 血透卡片、内容列、联系区均为 width 374，左右对齐
+
+本地首页 820
+- clientWidth 与 scrollWidth 均为 805
+- 血透卡片、内容列、联系区均为 left 14 / width 777
+
+宽度切换
+- 1440 首次加载：精选 is-pinned 为 true，轮播 absolute，标题 nowrap，横向导航显示
+- 1440 改为 390：matchMedia change 触发，is-pinned 变为 false，轮播 relative
+- 390 改为 1440：matchMedia change 触发，is-pinned 恢复为 true，桌面布局恢复
+
+桌面 1440
+- 轮播 position 为 absolute，标题 white-space 为 nowrap
+- 横向导航显示，菜单按钮隐藏
+- 精选左右按钮显示，页码隐藏
+- 血透卡片保持桌面 content-box，未改桌面宽度计算
+
+线上
+- 本次修复未部署

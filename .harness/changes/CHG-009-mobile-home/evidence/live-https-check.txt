@@ -1,0 +1,7 @@
+线上核对 2026-12-21
+https://douyacai.cn/ -> HTTP/1.1 200 OK
+https://douyacai.cn/en/ -> HTTP/1.1 200 OK
+http://douyacai.cn/ -> HTTP/1.1 301 Location: https://douyacai.cn/
+Last-Modified: Sun, 20 Dec 2026 09:45:02 GMT
+SSH root@8.219.52.93: Connection closed by 8.219.52.93 port 22
+未改 Nginx，未覆盖网站文件。线上首页仍是 2026-12-20 构建。

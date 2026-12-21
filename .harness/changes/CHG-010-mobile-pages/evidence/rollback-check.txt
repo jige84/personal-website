@@ -1,0 +1,7 @@
+回滚核对 2026-12-21
+回滚步骤保持可执行：删除 src/styles/mobile/pages.css，从 src/layouts/BaseLayout.astro 去掉 `import '../styles/mobile/pages.css';`，Git 恢复 src/components/WorkFilters.astro，执行 npm run build。
+本次核对未实际回退构建，因为当前变更尚未发布。
+核对内容：
+- pages.css 为独立文件，原 src/styles/pages.css 未修改，删除后桌面与原手机样式即恢复。
+- rollback.md 写明触发条件、方法和验证路径。
+- 本变更未改播放白名单、管理端开关和 Nginx。

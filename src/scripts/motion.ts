@@ -98,6 +98,52 @@ function bindHeroCarousel(stage: HTMLElement, animate: boolean): void {
   });
 
   start();
+
+  if (slides.length < 2) return;
+
+  const swipeThreshold = 40;
+  let startX = 0;
+  let startY = 0;
+  let swiped = false;
+
+  stage.addEventListener(
+    'touchstart',
+    (event) => {
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      startX = touch.clientX;
+      startY = touch.clientY;
+      swiped = false;
+    },
+    { passive: true },
+  );
+
+  stage.addEventListener(
+    'touchend',
+    (event) => {
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+      if (Math.abs(dx) < swipeThreshold || Math.abs(dx) <= Math.abs(dy)) return;
+      swiped = true;
+      const next = dx < 0 ? (index + 1) % slides.length : (index - 1 + slides.length) % slides.length;
+      show(next);
+      start();
+    },
+    { passive: true },
+  );
+
+  stage.addEventListener(
+    'click',
+    (event) => {
+      if (!swiped) return;
+      event.preventDefault();
+      event.stopPropagation();
+      swiped = false;
+    },
+    true,
+  );
 }
 
 export function initReveal(): void {
@@ -114,8 +160,9 @@ export function initReveal(): void {
 function bindFeaturedNav(featured: HTMLElement, track: HTMLElement): void {
   const prev = featured.querySelector<HTMLButtonElement>('[data-featured-prev]');
   const next = featured.querySelector<HTMLButtonElement>('[data-featured-next]');
+  const pageLabel = featured.querySelector<HTMLElement>('[data-featured-page]');
   const slides = [...track.querySelectorAll<HTMLElement>('.featured-slide')];
-  if (!prev || !next || slides.length === 0) return;
+  if (slides.length === 0) return;
 
   const pinnedTrigger = () => {
     if (!track.classList.contains('is-pinned')) return undefined;
@@ -134,8 +181,11 @@ function bindFeaturedNav(featured: HTMLElement, track: HTMLElement): void {
 
   const syncButtons = () => {
     const index = currentIndex();
-    prev.disabled = index <= 0;
-    next.disabled = index >= slides.length - 1;
+    if (prev) prev.disabled = index <= 0;
+    if (next) next.disabled = index >= slides.length - 1;
+    if (pageLabel) {
+      pageLabel.textContent = `${String(index + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    }
   };
 
   const go = (direction: number) => {
@@ -154,8 +204,8 @@ function bindFeaturedNav(featured: HTMLElement, track: HTMLElement): void {
     window.setTimeout(syncButtons, reduceMotion() ? 0 : 360);
   };
 
-  prev.addEventListener('click', () => go(-1));
-  next.addEventListener('click', () => go(1));
+  prev?.addEventListener('click', () => go(-1));
+  next?.addEventListener('click', () => go(1));
   track.addEventListener('scroll', syncButtons, { passive: true });
   window.addEventListener('scroll', syncButtons, { passive: true });
   window.addEventListener('resize', syncButtons);
@@ -188,20 +238,6 @@ export function initHomeMotion(): void {
 
   if (stage) bindHeroCarousel(stage, true);
 
-  if (hero && stage) {
-    gsap.to(stage, {
-      y: 36,
-      autoAlpha: 0.72,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: hero,
-        start: 'top top',
-        end: 'bottom top',
-        scrub: true,
-      },
-    });
-  }
-
   collections.forEach((card, index) => {
     gsap.from(card, {
       autoAlpha: 0,
@@ -222,24 +258,78 @@ export function initHomeMotion(): void {
     });
   }, 2200);
 
-  const desktop = window.matchMedia('(min-width: 980px)').matches;
-  if (featured && track && desktop) {
-    track.classList.add('is-pinned');
-    const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth);
-    gsap.to(track, {
-      x: () => -getDistance(),
-      ease: 'none',
-      scrollTrigger: {
-        trigger: featured,
-        start: 'top top',
-        end: () => `+=${getDistance() + window.innerHeight * 0.35}`,
-        pin: true,
-        scrub: 1,
-        invalidateOnRefresh: true,
-      },
-    });
-  }
   if (featured && track) bindFeaturedNav(featured, track);
 
   bindReveal(revealNodes);
+  bindHomeLayoutMotion(hero, stage, featured, track);
+}
+
+function bindHomeLayoutMotion(
+  hero: HTMLElement | null,
+  stage: HTMLElement | null,
+  featured: HTMLElement | null,
+  track: HTMLElement | null,
+): void {
+  const desktopQuery = window.matchMedia('(min-width: 980px)');
+  let heroTween: gsap.core.Tween | undefined;
+  let featuredTween: gsap.core.Tween | undefined;
+
+  const clearHeroParallax = () => {
+    heroTween?.scrollTrigger?.kill();
+    heroTween?.kill();
+    heroTween = undefined;
+    if (stage) gsap.set(stage, { clearProps: 'transform,opacity,visibility' });
+  };
+
+  const clearFeaturedPin = () => {
+    featuredTween?.scrollTrigger?.kill();
+    featuredTween?.kill();
+    featuredTween = undefined;
+    if (!track) return;
+    track.classList.remove('is-pinned');
+    gsap.set(track, { clearProps: 'transform' });
+  };
+
+  const applyLayoutMotion = () => {
+    clearHeroParallax();
+    clearFeaturedPin();
+
+    if (desktopQuery.matches) {
+      if (hero && stage) {
+        heroTween = gsap.to(stage, {
+          y: 36,
+          autoAlpha: 0.72,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: hero,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
+
+      if (featured && track) {
+        track.classList.add('is-pinned');
+        const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth);
+        featuredTween = gsap.to(track, {
+          x: () => -getDistance(),
+          ease: 'none',
+          scrollTrigger: {
+            trigger: featured,
+            start: 'top top',
+            end: () => `+=${getDistance() + window.innerHeight * 0.35}`,
+            pin: true,
+            scrub: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+      }
+    }
+
+    ScrollTrigger.refresh();
+  };
+
+  applyLayoutMotion();
+  desktopQuery.addEventListener('change', applyLayoutMotion);
 }

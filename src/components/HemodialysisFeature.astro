@@ -77,4 +77,32 @@ const modules = lang === 'en'
   @media (min-width: 800px) {
     .feature { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); }
   }
+
+  @media (max-width: 979px) {
+    .feature {
+      box-sizing: border-box;
+      width: min(1240px, calc(100% - 28px));
+      margin: 8px auto 0;
+      padding: 18px;
+      border-radius: 20px;
+    }
+
+    .feature__modules {
+      margin: 14px 0 18px;
+    }
+
+    li {
+      padding: 3px 8px;
+      font-size: 12px;
+    }
+
+    .feature .btn {
+      box-sizing: border-box;
+      width: 100%;
+    }
+
+    .feature :global(.feature__image) {
+      border-radius: 12px;
+    }
+  }
 </style>

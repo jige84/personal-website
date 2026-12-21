@@ -25,7 +25,7 @@ const subs = orderedSubCategories(works, categoryOrder);
   <p class="filters__title">{copy.filters}</p>
   <label>
     <span>{copy.search}</span>
-    <input type="search" name="q" />
+    <input type="search" name="q" placeholder={copy.search} />
   </label>
   <fieldset class="filter-cats">
     <legend>{copy.category}</legend>

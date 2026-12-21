@@ -1,0 +1,45 @@
+@media (max-width: 819px) {
+  :root {
+    --nav-h: 60px;
+  }
+
+  .site-header__inner {
+    gap: 12px;
+    width: min(var(--measure), calc(100% - 28px));
+  }
+
+  .brand {
+    gap: 8px;
+    font-size: 15px;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+  }
+
+  .menu summary {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+
+  .menu__panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--nav-h);
+    width: auto;
+    gap: 0;
+    padding: 8px 18px 16px;
+    border-radius: 0 0 18px 18px;
+  }
+
+  .menu__panel a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 2px;
+  }
+}

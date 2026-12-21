@@ -63,6 +63,22 @@
       "status": "ready_for_review",
       "owner": "Owner",
       "updatedAt": "2026-12-20"
+    },
+    {
+      "id": "CHG-009-mobile-home",
+      "directory": "CHG-009-mobile-home",
+      "tier": "strict",
+      "status": "in_progress",
+      "owner": "Owner",
+      "updatedAt": "2026-12-21"
+    },
+    {
+      "id": "CHG-010-mobile-pages",
+      "directory": "CHG-010-mobile-pages",
+      "tier": "strict",
+      "status": "in_progress",
+      "owner": "Owner",
+      "updatedAt": "2026-12-21"
     }
   ]
 }

@@ -8,6 +8,9 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const copy = t(lang);
 const hasChannel = Boolean(siteConfig.email || siteConfig.github || siteConfig.extraLinks.length || siteConfig.wechatQr);
+const emailParts = siteConfig.email.split('@');
+const emailLocal = emailParts[0] ?? siteConfig.email;
+const emailDomain = emailParts[1];
 ---
 <BaseLayout lang={lang} title={copy.contact} description={copy.contact} theme="default">
   <header class="page-head" data-reveal>
@@ -20,7 +23,9 @@ const hasChannel = Boolean(siteConfig.email || siteConfig.github || siteConfig.e
     {siteConfig.email && (
       <>
         <p>
-          <a class="contact-mail" href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+          <a class="contact-mail" href={`mailto:${siteConfig.email}`}>
+            {emailDomain ? <>{emailLocal}@<wbr />{emailDomain}</> : siteConfig.email}
+          </a>
         </p>
         <p class="copy-mail">
           <button class="btn btn--ghost" type="button" data-copy-email={siteConfig.email} data-copied={copy.copied}>

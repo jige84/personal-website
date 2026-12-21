@@ -1,0 +1,88 @@
+{
+  "id": "CHG-010-mobile-pages",
+  "title": "列表、详情、关于、联系页移动端独立样式",
+  "tier": "strict",
+  "status": "in_progress",
+  "owner": "Owner",
+  "riskLevel": "medium",
+  "approval": {
+    "statusOwner": "Owner",
+    "statusChangedAt": "2026-12-21",
+    "basisPath": "summary.md",
+    "acceptance": {
+      "approver": "项目负责人",
+      "approvedAt": "2026-12-21",
+      "evidencePath": "acceptance.md"
+    },
+    "release": {
+      "approver": null,
+      "approvedAt": null,
+      "evidencePath": null
+    },
+    "waivers": []
+  },
+  "verification": {
+    "commands": [
+      {
+        "name": "unit-test",
+        "command": "npm test",
+        "executedAt": "2026-12-21",
+        "exitCode": 0,
+        "outputSha256": "8c12befff6d588267ea9689268d0f1eaec05156d6e80ccd97b52a64ce3b791f7",
+        "outputPath": "evidence/test-output.txt"
+      },
+      {
+        "name": "astro-check",
+        "command": "npx astro check",
+        "executedAt": "2026-12-21",
+        "exitCode": 0,
+        "outputSha256": "1d656f9a58e656b4f3a732ce8604e646b48993921f8b260c03fea404466a1d42",
+        "outputPath": "evidence/check-output.txt"
+      },
+      {
+        "name": "build",
+        "command": "npm run build",
+        "executedAt": "2026-12-21",
+        "exitCode": 0,
+        "outputSha256": "1ab36cb7cbdde2d4ad3ab4c8c305834f11ca3f9f637e3a5cbfd9576cd2ddd54a",
+        "outputPath": "evidence/build-output.txt"
+      }
+    ]
+  },
+  "evidence": [
+    "evidence/test-output.txt",
+    "evidence/check-output.txt",
+    "evidence/build-output.txt",
+    "evidence/browser-check.txt",
+    "evidence/rollback-check.txt",
+    "evidence/aigc-390-before.png",
+    "evidence/aigc-390-after.png",
+    "evidence/medical-390-after.png",
+    "evidence/detail-390-before.png",
+    "evidence/apps-detail-390-after.png",
+    "evidence/about-390-before.png",
+    "evidence/contact-390-before.png",
+    "evidence/contact-390-after.png",
+    "evidence/security/secrets-scan.txt",
+    "evidence/security/deps-audit.txt",
+    "evidence/security/permission-matrix.md",
+    "evidence/security/data-leak-check.md"
+  ],
+  "security": {
+    "sensitiveDataChecked": true,
+    "permissionChecked": true,
+    "evidencePath": "evidence/security/data-leak-check.md"
+  },
+  "cost": {
+    "modelCalls": 1,
+    "wallClockMinutes": 15,
+    "measurementSource": "本会话墙钟约 15 分钟，含各页面 390 宽现状测量、移动端样式编写、多宽度批量核验、桌面回归与治理归档",
+    "inputTokens": null,
+    "outputTokens": null
+  },
+  "rollback": {
+    "planPath": "rollback.md",
+    "verifiedAt": "2026-12-21",
+    "verificationEvidencePath": "evidence/rollback-check.txt"
+  }
+}

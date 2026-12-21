@@ -1,0 +1,90 @@
+{
+  "id": "CHG-009-mobile-home",
+  "title": "首页移动端独立样式与布局优化",
+  "tier": "strict",
+  "status": "in_progress",
+  "owner": "Owner",
+  "riskLevel": "medium",
+  "approval": {
+    "statusOwner": "Owner",
+    "statusChangedAt": "2026-12-21",
+    "basisPath": "summary.md",
+    "acceptance": {
+      "approver": "项目负责人",
+      "approvedAt": "2026-12-21",
+      "evidencePath": "acceptance.md"
+    },
+    "release": {
+      "approver": null,
+      "approvedAt": null,
+      "evidencePath": null
+    },
+    "waivers": []
+  },
+  "verification": {
+    "commands": [
+      {
+        "name": "unit-test",
+        "command": "npm test",
+        "executedAt": "2026-12-21",
+        "exitCode": 0,
+        "outputSha256": "8c12befff6d588267ea9689268d0f1eaec05156d6e80ccd97b52a64ce3b791f7",
+        "outputPath": "evidence/test-output.txt"
+      },
+      {
+        "name": "astro-check",
+        "command": "npx astro check",
+        "executedAt": "2026-12-21",
+        "exitCode": 0,
+        "outputSha256": "1d656f9a58e656b4f3a732ce8604e646b48993921f8b260c03fea404466a1d42",
+        "outputPath": "evidence/check-output.txt"
+      },
+      {
+        "name": "build",
+        "command": "npm run build",
+        "executedAt": "2026-12-21",
+        "exitCode": 0,
+        "outputSha256": "1ab36cb7cbdde2d4ad3ab4c8c305834f11ca3f9f637e3a5cbfd9576cd2ddd54a",
+        "outputPath": "evidence/build-output.txt"
+      }
+    ]
+  },
+  "evidence": [
+    "evidence/test-output.txt",
+    "evidence/check-output.txt",
+    "evidence/build-output.txt",
+    "evidence/browser-check.txt",
+    "evidence/rollback-check.txt",
+    "evidence/live-https-check.txt",
+    "evidence/home-390-hero.png",
+    "evidence/home-390-feature.png",
+    "evidence/home-390-featured.png",
+    "evidence/home-390-contact.png",
+    "evidence/home-360-hero.png",
+    "evidence/home-430-hero.png",
+    "evidence/home-1440-hero.png",
+    "evidence/home-en-390.png",
+    "evidence/live-home-390-before.png",
+    "evidence/security/secrets-scan.txt",
+    "evidence/security/deps-audit.txt",
+    "evidence/security/permission-matrix.md",
+    "evidence/security/data-leak-check.md"
+  ],
+  "security": {
+    "sensitiveDataChecked": true,
+    "permissionChecked": true,
+    "evidencePath": "evidence/security/data-leak-check.md"
+  },
+  "cost": {
+    "modelCalls": 1,
+    "wallClockMinutes": 20,
+    "measurementSource": "本会话墙钟约 20 分钟，含移动端样式拆分、首页重排、本地多宽度核验与治理归档",
+    "inputTokens": null,
+    "outputTokens": null
+  },
+  "rollback": {
+    "planPath": "rollback.md",
+    "verifiedAt": "2026-12-21",
+    "verificationEvidencePath": "evidence/rollback-check.txt"
+  }
+}
