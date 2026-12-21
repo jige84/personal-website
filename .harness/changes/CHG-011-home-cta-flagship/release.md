@@ -9,14 +9,15 @@
 - 公开站点：`https://douyacai.cn`
 - 服务器：阿里云轻量应用服务器 `Ubuntu-duwg`，公网 `8.219.52.93`
 - 站点根目录：`/var/www/ren-personal`
-- Nginx 站点：`/etc/nginx/sites-available/ren-personal`（本次不改）
+- Nginx 站点：`/etc/nginx/sites-available/ren-personal`（本次未改）
 
 ## 部署方式
 
 1. 本地 `npm test`、`npx astro check`、`npm run build`
-2. 在服务器备份当前 `/var/www/ren-personal`
-3. 只替换 `/var/www/ren-personal` 中的静态文件
-4. 不改 Nginx、HTTPS 证书，也不改同机 `https://douyacai.xin` 与 `https://tutor.douyacai.xin`
+2. 提交 `dc4c5a5` 并推送到 `origin/main`
+3. 服务器备份：`/var/www/ren-personal.bak-20261221-chg011`
+4. 只替换 `/var/www/ren-personal` 中的静态文件
+5. 未改 Nginx、HTTPS 证书，也未改同机 `https://douyacai.xin` 与 `https://tutor.douyacai.xin`
 
 ## 发布前核对
 
@@ -25,11 +26,19 @@
 - `npm run build`：86 页
 - 线上发布前：`https://douyacai.cn/` 返回 200，`Last-Modified: Mon, 21 Dec 2026 01:50:20 GMT`，首页仍含 `nav-cta`、`home-hero__actions`、「查看作品」、「查看血透室管理系统」、「主打项目」
 - 同机发布前：`https://douyacai.xin/` 返回 200；`https://tutor.douyacai.xin/` 返回 307 到 `/login?next=%2F`
+- Nginx 配置时间：`ren-personal` 为 `2026-12-19 16:55:01`，`studyguard` 为 `2026-12-08 09:35:12`
 
 ## 回滚
 
-见 `rollback.md`。服务器备份目录在实际上线后写入本节。
+见 `rollback.md`。若需立刻回到发布前页面，可把 `/var/www/ren-personal.bak-20261221-chg011` 拷回 `/var/www/ren-personal`。
 
 ## 上线后观测
 
-待部署完成后补记关键路径、首页文案和同机站点状态。
+- `https://douyacai.cn/`、`/medical/`、`/aigc/`、`/apps/`、`/en/`、`/about/`、`/contact/`、`/apps/hemodialysis-management-system/`、`/en/apps/` 均返回 200
+- 首页 `Last-Modified: Mon, 21 Dec 2026 02:24:12 GMT`
+- 中文首页含「自研系统」「AI 生成内容」「查看产品案例」，不含「查看作品」「查看血透室管理系统」「主打项目」、`nav-cta`
+- 英文首页含 `Self-built system`、`AI-generated content`、`Read the case study`，不含 `View works`、`Flagship project`
+- `/apps/` 血透卡片含「AI 生成内容」「查看产品案例」，不含「主打项目」
+- 浏览器打开首页：页眉保留导航，首屏无行动按钮，血透卡片为「自研系统」
+- 同机发布后：`https://douyacai.xin/` 仍返回 200；`https://tutor.douyacai.xin/` 仍返回 307 到 `/login?next=%2F`
+- 发布后 Nginx 配置时间未变

@@ -2,7 +2,7 @@
   "id": "CHG-011-home-cta-flagship",
   "title": "去掉首页与页眉多余按钮，重排血透卡片",
   "tier": "strict",
-  "status": "accepted",
+  "status": "released",
   "owner": "Owner",
   "riskLevel": "low",
   "approval": {
